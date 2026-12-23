@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="quadriculado" data-layout="quadrado" data-logic="tradicional" data-anim="hover">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quadrado de Oposição (AEIO) — Lógica</title>
+<script>
+  (function () {
+    var themes = ['quadriculado', 'obsidian', 'editorial', 'claro', 'esboco'];
+    var layouts = ['quadrado', 'estudo', 'sintese'];
+    var logics = ['tradicional', 'booleano'];
+    var anims = ['hover', 'always', 'paused'];
+
+    var raw = (location.search ? location.search.slice(1) : '') + '&' + (location.hash ? location.hash.slice(1) : '');
+    var params = new URLSearchParams(raw);
+
+    function pick(key, storageKey, allowed, fallback) {
+      var val = params.get(key);
+      if (!val) {
+        try { val = localStorage.getItem(storageKey); } catch (e) {}
+      }
+      return allowed.indexOf(val) !== -1 ? val : fallback;
+    }
+
+    var root = document.documentElement;
+    root.setAttribute('data-theme', pick('theme', 'aeio-theme', themes, 'quadriculado'));
+    root.setAttribute('data-layout', pick('layout', 'aeio-layout', layouts, 'quadrado'));
+    root.setAttribute('data-logic', pick('logic', 'aeio-logic', logics, 'tradicional'));
+
+    if (params.get('static') === '1') {
+      root.setAttribute('data-static', '1');
+      root.setAttribute('data-anim', 'paused');
+    } else {
+      root.setAttribute('data-anim', pick('anim', 'aeio-anim', anims, 'hover'));
+    }
+  })();
+</script>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="page-shell">
+
+  <!-- UNIFIED TOP BAR -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-line">
+        <h1>Quadrado de Oposição</h1>
+        <span class="brand-tag">AEIO</span>
+      </div>
+      <div class="brand-meta">Proposições categóricas · Aristóteles (<em>Da Interpretação</em>, 7) e lógica moderna</div>
+    </div>
+
+    <!-- LOGIC REGIME SWITCHER -->
+    <div class="logic-switch" role="tablist" aria-label="Pressuposto existencial">
+      <button class="logic-btn" type="button" role="tab" data-set-logic="tradicional" aria-selected="true" title="Com pressuposto existencial (∃x Sx): todas as relações valem">Tradicional</button>
+      <button class="logic-btn" type="button" role="tab" data-set-logic="booleano" aria-selected="false" title="Sem pressuposto existencial (S pode ser vazio): apenas contraditórias valem incondicionalmente">Booleano</button>
+    </div>
+
+    <nav class="controls" aria-label="Controles de visualização">
+      <!-- LAYOUT SWITCHER -->
+      <div class="seg" role="tablist" aria-label="Trocar layout">
+        <button class="seg-btn" type="button" role="tab" data-set-layout="quadrado" aria-selected="true">Quadrado</button>
+        <button class="seg-btn" type="button" role="tab" data-set-layout="estudo" aria-selected="false">Estudo</button>
+        <button class="seg-btn" type="button" role="tab" data-set-layout="sintese" aria-selected="false">Síntese</button>
+      </div>
+
+      <!-- SIMULATE V/F TOGGLE (Quadrado view only) -->
+      <button class="toggle-btn" type="button" id="btn-sim-toggle" aria-pressed="false" title="Mostrar simulador de valores de verdade (V / F / ?)">
+        Simular V/F
+      </button>
+
+      <!-- THEME DROPDOWN -->
+      <div class="dropdown" data-dropdown="theme">
+        <button class="dropdown-trigger" type="button" aria-haspopup="menu" aria-expanded="false" id="btn-theme">
+          <span class="swatch-dot" aria-hidden="true"></span>
+          <span id="label-theme">Quadriculado</span>
+          <svg class="chev" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
+            <polyline points="2.5,4.5 6,8 9.5,4.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+        <div class="dropdown-menu" role="menu" aria-labelledby="btn-theme">
+          <button class="menu-item" type="button" role="menuitemradio" data-set-theme="quadriculado" aria-checked="true">
+            <span class="menu-swatch sw-quad"></span><span>Quadriculado</span>
+          </button>
+          <button class="menu-item" type="button" role="menuitemradio" data-set-theme="obsidian" aria-checked="false">
+            <span class="menu-swatch sw-obs"></span><span>Obsidian Dark</span>
+          </button>
+          <button class="menu-item" type="button" role="menuitemradio" data-set-theme="editorial" aria-checked="false">
+            <span class="menu-swatch sw-edit"></span><span>Editorial</span>
+          </button>
+          <button class="menu-item" type="button" role="menuitemradio" data-set-theme="claro" aria-checked="false">
+            <span class="menu-swatch sw-claro"></span><span>Claro</span>
+          </button>
+          <button class="menu-item" type="button" role="menuitemradio" data-set-theme="esboco" aria-checked="false">
+            <span class="menu-swatch sw-esb"></span><span>Esboço</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- ANIMATION DROPDOWN -->
+      <div class="dropdown" data-dropdown="anim">
+        <button class="dropdown-trigger" type="button" aria-haspopup="menu" aria-expanded="false" id="btn-anim">
+          <span class="anim-prefix">Animação:</span>
+          <span id="label-anim">Hover</span>
+          <svg class="chev" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
+            <polyline points="2.5,4.5 6,8 9.5,4.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+        <div class="dropdown-menu dropdown-menu-right" role="menu" aria-labelledby="btn-anim">
+          <button class="menu-item" type="button" role="menuitemradio" data-set-anim="hover" aria-checked="true">
+            <span>No Hover</span>
+          </button>
+          <button class="menu-item" type="button" role="menuitemradio" data-set-anim="always" aria-checked="false">
+            <span>Sempre</span>
+          </button>
+          <button class="menu-item" type="button" role="menuitemradio" data-set-anim="paused" aria-checked="false">
+            <span>Pausado</span>
+          </button>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <!-- =================================================
+       VIEW 1: QUADRADO (Limpo · detalhes ao clicar nas linhas)
+       ================================================= -->
+  <main class="view view-quadrado" id="view-quadrado" aria-label="Quadrado de Oposição">
+    <div class="sq-stage" id="quadrado-mount"></div>
+
+    <!-- Optional simulator strip (hidden until "Simular V/F" is clicked) -->
+    <section class="sim-bar" id="quadrado-sim-bar" aria-label="Simulador de valores de verdade" hidden>
+      <div class="sim-label">Supor verdade ou falsidade:</div>
+      <div class="sim-buttons" data-sim-group></div>
+      <div class="sim-summary" id="quadrado-sim-summary">Clique em um valor (ex.: A = V) para propagar o que se deduz logicamente.</div>
+    </section>
+  </main>
+
+  <!-- =================================================
+       VIEW 2: ESTUDO (Quadrado + Simulador + Inspetor ao vivo)
+       ================================================= -->
+  <main class="view view-estudo" id="view-estudo" aria-label="Modo de estudo do Quadrado de Oposição">
+    <section class="estudo-left">
+      <div class="sq-stage sq-stage-compact" id="estudo-mount"></div>
+      <div class="sim-bar sim-bar-inline" aria-label="Simulador de valores de verdade">
+        <div class="sim-label">Simular V/F:</div>
+        <div class="sim-buttons" data-sim-group></div>
+        <div class="sim-summary" id="estudo-sim-summary">Nenhuma suposição ativa.</div>
+      </div>
+    </section>
+
+    <aside class="inspector" aria-live="polite" aria-label="Inspetor de nuances">
+      <div class="insp-head">
+        <span class="insp-kicker" id="insp-kicker">RELAÇÃO · A ↔ O</span>
+        <h2 id="insp-title">Contraditórias</h2>
+        <div class="insp-sub" id="insp-sub">Oposição máxima · incondicional</div>
+      </div>
+
+      <div class="insp-tabs" role="tablist" aria-label="Seções de detalhe">
+        <button class="insp-tab" type="button" role="tab" data-insp-tab="regras" aria-selected="true">Regras &amp; V/F</button>
+        <button class="insp-tab" type="button" role="tab" data-insp-tab="nuances" aria-selected="false">Existencial &amp; Falácias</button>
+        <button class="insp-tab" type="button" role="tab" data-insp-tab="extra" aria-selected="false" id="insp-tab-extra-btn">Matéria &amp; Exemplos</button>
+      </div>
+
+      <div class="insp-body" id="insp-body"></div>
+
+      <div class="insp-foot">
+        <button class="nav-btn" type="button" id="insp-prev">← Anterior</button>
+        <span class="pos-count" id="insp-count">1 / 10</span>
+        <button class="nav-btn" type="button" id="insp-next">Próximo →</button>
+      </div>
+    </aside>
+  </main>
+
+  <!-- =================================================
+       VIEW 3: SÍNTESE (Editorial aberto com filetes de 1px)
+       ================================================= -->
+  <main class="view view-sintese" id="view-sintese" aria-label="Síntese editorial do AEIO">
+    <!-- Band 1: 4 Proposições -->
+    <section class="syn-band syn-band-props">
+      <div class="syn-rail">
+        <span class="syn-num">01</span>
+        <h2 class="syn-heading">As 4 formas</h2>
+        <p class="syn-desc">Quantidade × Qualidade e distribuição dos termos S e P</p>
+      </div>
+      <div class="syn-grid-4" id="syn-props-mount"></div>
+    </section>
+
+    <!-- Band 2: 4 Relações -->
+    <section class="syn-band syn-band-rels">
+      <div class="syn-rail">
+        <span class="syn-num">02</span>
+        <h2 class="syn-heading">Relações</h2>
+        <p class="syn-desc">Deduções válidas e validade nos regimes tradicional e booleano</p>
+      </div>
+      <div class="syn-grid-4" id="syn-rels-mount"></div>
+    </section>
+
+    <!-- Band 3: Nuances críticas -->
+    <section class="syn-band syn-band-nuances">
+      <div class="syn-rail">
+        <span class="syn-num">03</span>
+        <h2 class="syn-heading">Nuances</h2>
+        <p class="syn-desc">Armadilhas que mais derrubam inferências na prática</p>
+      </div>
+      <div class="syn-grid-3">
+        <article class="syn-note">
+          <h3>Pressuposto existencial</h3>
+          <p>A lógica tradicional supõe <strong>∃x S(x)</strong> (sujeito não vazio). Sem isso — caso booleano — apenas as <strong>contraditórias</strong> sobrevivem. Inferir I de A sobre classe vazia (ex.: <em>“Todo unicórnio tem asas”</em>) é <strong>falácia existencial</strong>.</p>
+        </article>
+        <article class="syn-note">
+          <h3>Linguagem natural</h3>
+          <p><strong>“Algum”</strong> = ao menos um (não exclui todos). <strong>“Nem todo S é P”</strong> equivale a <strong>O</strong> (não E). <strong>“Só S é P”</strong> equivale a <strong>Todo P é S</strong>. <strong>“Apenas alguns”</strong> une <strong>I ∧ O</strong>.</p>
+        </article>
+        <article class="syn-note">
+          <h3>Singulares, indefinidas &amp; matéria</h3>
+          <p>Proposições <strong>singulares</strong> (<em>“Sócrates é mortal”</em>) negam-se diretamente por contradição. <strong>Indefinidas</strong> (<em>“O homem é branco”</em>) exigem quantificação segundo a matéria (necessária, contingente ou impossível).</p>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <span class="footer-left" id="footer-logic-note">Regime <strong>Tradicional</strong> (com pressuposto existencial ∃x Sx) · todas as 4 relações válidas</span>
+    <span class="footer-right-live">Clique em qualquer <strong>linha</strong> ou letra (A, E, I, O) para ver todas as nuances</span>
+    <span class="footer-right-static"><strong>Universais</strong> (topo) · <strong>Particulares</strong> (base) · <strong>Afirmativas</strong> (esq.) · <strong>Negativas</strong> (dir.)</span>
+  </footer>
+</div>
+
+<!-- DETAIL MODAL (Quadrado & Síntese) -->
+<div class="modal-backdrop" id="detail-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+  <div class="modal-dialog" tabindex="-1">
+    <div class="modal-header">
+      <div class="modal-title-group">
+        <span class="modal-badge" id="modal-badge">A↔O</span>
+        <div>
+          <h2 id="modal-title">Contraditórias</h2>
+          <div class="modal-sub" id="modal-sub"></div>
+        </div>
+      </div>
+      <button class="modal-close" id="modal-close" type="button" aria-label="Fechar (Esc)">×</button>
+    </div>
+
+    <div class="modal-body" id="modal-body"></div>
+
+    <div class="modal-footer">
+      <button class="nav-btn" id="modal-prev" type="button">← Anterior</button>
+      <span class="modal-kbd-hint">← / → para navegar · Esc para fechar</span>
+      <button class="nav-btn" id="modal-next" type="button">Próximo →</button>
+    </div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
