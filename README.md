@@ -1,10 +1,14 @@
 # Quadrado de Oposição (AEIO)
 
-Site interativo e minimalista das **proposições categóricas A, E, I, O** e do **Quadrado de Oposição**, construído em HTML/CSS/JS puro (zero dependências externas, 100% offline).
+Site interativo e minimalista das **proposições categóricas A, E, I, O** e do **Quadrado de Oposição**, construído em HTML/CSS/JS puro (zero dependências externas, 100% offline e responsivo para desktop, tablet e celular).
+
+**Site ao vivo (GitHub Pages):** https://toybile.github.io/quadrado-oposicao-aeio/
+
+![Quadrado de Oposição — Quadriculado](assets/imagens/01-quadriculado.png)
 
 ## Recursos
 
-- **Visual limpo com os 4 eixos explícitos:**
+- **Visual limpo com os 4 eixos explícitos** (também preservados no celular em formato de quadrado verdadeiro):
   - Topo: **Universais** (`Todo · Nenhum`)
   - Base: **Particulares** (`Algum`)
   - Esquerda: **Afirmativas** (`AffIrmo`)
@@ -19,6 +23,7 @@ Site interativo e minimalista das **proposições categóricas A, E, I, O** e do
 - **Simulador de propagação `V / F / ?`:** propagação lógica exata (16/16 casos verificados em ambos os regimes).
 - **3 layouts:** `Quadrado` (foco visual + modal + simulador sob demanda), `Estudo` (split com inspetor em abas e simulador integrado) e `Síntese` (referência editorial em 3 faixas).
 - **5 temas ao vivo** (mesma família visual de `10-categorias-do-ser`): `Quadriculado`, `Obsidian Dark`, `Editorial`, `Claro` e `Esboço`.
+- **Responsividade mobile e tablet:** adaptado para celulares (`360px`+) mantendo o quadrado com os 4 eixos explícitos, zero overflow horizontal e modais em formato de folha inferior.
 - **Nitidez nativa 1:1 e zero scroll** em desktop, acessível por teclado (`←` / `→` / `Esc`) e respeitando `prefers-reduced-motion`.
 
 ## Parâmetros de URL úteis

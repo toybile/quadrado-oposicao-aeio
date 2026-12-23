@@ -1645,6 +1645,8 @@ button:focus-visible,
   color: var(--accent-text);
   border-radius: 6px;
   padding: 4px 10px;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .modal-header h2 {
@@ -1703,17 +1705,341 @@ button:focus-visible,
   color: var(--faint);
 }
 
+.table-scroll {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.detail-table .mono-code {
+  white-space: nowrap;
+}
+
+.diag-mobile-caption {
+  display: none;
+}
+
 /* =====================================================
-   SMALL SCREEN FALLBACK
+   SMALL SCREEN / TABLET & MOBILE RESPONSIVENESS
    ===================================================== */
-@media (max-height: 520px), (max-width: 960px) {
+@media (max-height: 520px) and (min-width: 961px) {
   html:not([data-static="1"]),
   html:not([data-static="1"]) body { overflow: auto; }
-  html:not([data-static="1"]) .page-shell { height: auto; min-height: 100vh; overflow: visible; }
-  html:not([data-static="1"]) .topbar { flex-wrap: wrap; }
-  html:not([data-static="1"]) .view-estudo { grid-template-columns: 1fr; }
-  html:not([data-static="1"]) .syn-band { grid-template-columns: 1fr; }
+  html:not([data-static="1"]) .page-shell { height: auto; min-height: 100dvh; overflow: visible; }
+}
+
+@media (max-width: 960px) {
+  html:not([data-static="1"]),
+  html:not([data-static="1"]) body {
+    overflow-x: hidden;
+    overflow-y: auto;
+    height: auto;
+  }
+  html:not([data-static="1"]) .page-shell {
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    min-height: 100dvh;
+    overflow-x: hidden;
+    overflow-y: visible;
+    padding: 12px 12px 18px;
+    gap: 12px;
+  }
+
+  /* Global mobile flex-reset: never collapse flex: 1 1 0 inside auto-height containers */
+  html:not([data-static="1"]) .view,
+  html:not([data-static="1"]) .sq-stage,
+  html:not([data-static="1"]) .estudo-left,
+  html:not([data-static="1"]) .inspector,
+  html:not([data-static="1"]) .insp-body,
+  html:not([data-static="1"]) .syn-band,
   html:not([data-static="1"]) .syn-grid-4,
-  html:not([data-static="1"]) .syn-grid-3 { grid-template-columns: 1fr 1fr; }
-  html:not([data-static="1"]) .modal-cols-2 { grid-template-columns: 1fr; }
+  html:not([data-static="1"]) .syn-cell,
+  html:not([data-static="1"]) .syn-venn {
+    flex: none;
+    height: auto;
+    min-height: auto;
+  }
+
+  html:not([data-static="1"]) .topbar {
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 10px;
+    padding-bottom: 10px;
+  }
+  html:not([data-static="1"]) .brand {
+    flex: 1 1 auto;
+  }
+  html:not([data-static="1"]) .brand-meta {
+    white-space: normal;
+    line-height: 1.32;
+  }
+  html:not([data-static="1"]) .controls {
+    width: 100%;
+    flex-wrap: wrap;
+    gap: 6px 8px;
+  }
+  html:not([data-static="1"]) .logic-btn,
+  html:not([data-static="1"]) .seg-btn,
+  html:not([data-static="1"]) .toggle-btn,
+  html:not([data-static="1"]) .dropdown-trigger {
+    min-height: 34px;
+    font-size: 11.8px;
+  }
+  html:not([data-static="1"]) .view-estudo {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+  html:not([data-static="1"]) .estudo-left {
+    gap: 10px;
+  }
+  html:not([data-static="1"]) .inspector {
+    overflow: visible;
+  }
+  html:not([data-static="1"]) .insp-tabs {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  html:not([data-static="1"]) .insp-body {
+    overflow: visible;
+  }
+  html:not([data-static="1"]) .insp-foot {
+    border-radius: 0 0 12px 12px;
+  }
+  html:not([data-static="1"]) .syn-band {
+    grid-template-columns: 1fr;
+    gap: 10px;
+    padding: 14px 0;
+  }
+  html:not([data-static="1"]) .syn-grid-4 {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  html:not([data-static="1"]) .syn-grid-3 {
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  html:not([data-static="1"]) .syn-venn {
+    height: 76px;
+  }
+  html:not([data-static="1"]) .syn-cell {
+    border-left: none;
+    border-top: 1px solid var(--border-soft);
+    padding: 10px 8px;
+  }
+  html:not([data-static="1"]) .footer {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+  }
+}
+
+@media (max-width: 720px) {
+  html:not([data-static="1"]) .page-shell {
+    padding: 10px 8px 16px;
+  }
+  html:not([data-static="1"]) .dropdown[data-dropdown="theme"] .dropdown-menu {
+    left: 0;
+    right: auto;
+  }
+  html:not([data-static="1"]) .dropdown[data-dropdown="anim"] .dropdown-menu {
+    left: auto;
+    right: 0;
+  }
+
+  /* Keep TRUE SQUARE + 4 EXPLICIT AXES on mobile (360px+) */
+  html:not([data-static="1"]) .sq-frame,
+  html:not([data-static="1"]) .sq-stage-compact .sq-frame {
+    grid-template-columns: 22px minmax(0, 1fr) 22px;
+    grid-template-rows: auto auto auto;
+    gap: 4px 4px;
+    height: auto;
+  }
+  html:not([data-static="1"]) .axis-left {
+    justify-content: center;
+    gap: 3px;
+  }
+  html:not([data-static="1"]) .axis-right {
+    justify-content: center;
+    gap: 3px;
+  }
+  html:not([data-static="1"]) .axis-left .axis-name {
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+    font-size: 9.5px;
+    letter-spacing: 0.12em;
+  }
+  html:not([data-static="1"]) .axis-right .axis-name {
+    writing-mode: vertical-rl;
+    font-size: 9.5px;
+    letter-spacing: 0.12em;
+  }
+  html:not([data-static="1"]) .axis-left .axis-sub,
+  html:not([data-static="1"]) .axis-right .axis-sub {
+    display: none;
+  }
+  html:not([data-static="1"]) .axis-name {
+    font-size: 10.5px;
+  }
+  html:not([data-static="1"]) .axis-sub {
+    font-size: 9.2px;
+  }
+  html:not([data-static="1"]) .sq-grid,
+  html:not([data-static="1"]) .sq-stage-compact .sq-grid {
+    grid-template-columns: minmax(0, 1.12fr) minmax(78px, 0.86fr) minmax(0, 1.12fr);
+    grid-template-rows: minmax(106px, auto) 90px minmax(106px, auto);
+  }
+  html:not([data-static="1"]) .prop-card {
+    padding: 7px 6px;
+    border-radius: 9px;
+    gap: 3px;
+  }
+  html:not([data-static="1"]) .prop-head {
+    align-items: flex-start;
+    gap: 2px;
+  }
+  html:not([data-static="1"]) .prop-id-group {
+    flex-direction: column;
+    gap: 1px;
+  }
+  html:not([data-static="1"]) .prop-letter {
+    font-size: 17px;
+  }
+  html:not([data-static="1"]) .prop-form {
+    font-size: 10px;
+    white-space: normal;
+    line-height: 1.15;
+  }
+  html:not([data-static="1"]) .val-badge {
+    font-size: 9.5px;
+    padding: 1px 5px;
+  }
+  html:not([data-static="1"]) .prop-venn {
+    flex: none;
+    height: 52px;
+  }
+  html:not([data-static="1"]) .prop-ex {
+    display: none;
+  }
+  html:not([data-static="1"]) .rel-pill {
+    font-size: 9px;
+    padding: 2.5px 6px;
+  }
+  html:not([data-static="1"]) .rel-btn-h .rel-pill {
+    padding: 2px 5px;
+    font-size: 8.6px;
+  }
+  html:not([data-static="1"]) .rel-pill-diag,
+  html:not([data-static="1"]) .sq-stage-compact .rel-pill-diag {
+    padding: 2px 5px;
+    font-size: 9px;
+  }
+  html:not([data-static="1"]) .diag-prefix {
+    display: none;
+  }
+  html:not([data-static="1"]) .diag-mobile-caption {
+    display: block;
+    grid-column: 1 / -1;
+    grid-row: 2;
+    align-self: end;
+    justify-self: center;
+    margin-bottom: 2px;
+    font-family: var(--font-mono);
+    font-size: 8.2px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: var(--faint);
+    background: var(--bg);
+    padding: 0 4px;
+    border-radius: 3px;
+    pointer-events: none;
+  }
+  html:not([data-static="1"]) .rel-btn-v .rel-pill {
+    font-size: 8.4px;
+    padding: 2px 5px;
+  }
+
+  /* Simulator Bar */
+  html:not([data-static="1"]) .sim-bar {
+    flex-wrap: wrap;
+    padding: 8px 10px;
+    gap: 6px;
+  }
+  html:not([data-static="1"]) .sim-buttons {
+    flex-wrap: wrap;
+    flex-shrink: 1;
+    max-width: 100%;
+    gap: 4px;
+  }
+  html:not([data-static="1"]) .sim-btn {
+    padding: 4px 6px;
+    font-size: 10.4px;
+  }
+  html:not([data-static="1"]) .sim-summary {
+    margin-left: 0;
+    width: 100%;
+    white-space: normal;
+  }
+
+  /* Modal & Synthesis */
+  html:not([data-static="1"]) .syn-grid-3 {
+    grid-template-columns: 1fr;
+  }
+  html:not([data-static="1"]) .modal-backdrop {
+    padding: 10px;
+    align-items: flex-end;
+  }
+  html:not([data-static="1"]) .modal-dialog {
+    max-height: calc(100dvh - 20px);
+  }
+  html:not([data-static="1"]) .modal-header {
+    padding: 14px 16px;
+  }
+  html:not([data-static="1"]) .modal-header h2 {
+    font-size: 18px;
+  }
+  html:not([data-static="1"]) .modal-body {
+    padding: 14px 16px;
+  }
+  html:not([data-static="1"]) .modal-cols-2 {
+    grid-template-columns: 1fr;
+  }
+  html:not([data-static="1"]) .modal-close {
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+  }
+  html:not([data-static="1"]) .modal-footer {
+    padding: 12px 16px;
+  }
+  html:not([data-static="1"]) .modal-kbd-hint {
+    display: none;
+  }
+  html:not([data-static="1"]) .nav-btn {
+    min-height: 38px;
+    padding: 8px 14px;
+  }
+}
+
+@media (max-width: 440px) {
+  html:not([data-static="1"]) .axis-bracket-v {
+    display: none;
+  }
+  html:not([data-static="1"]) .sq-frame,
+  html:not([data-static="1"]) .sq-stage-compact .sq-frame {
+    grid-template-columns: 18px minmax(0, 1fr) 18px;
+    gap: 4px 2px;
+  }
+  html:not([data-static="1"]) .syn-rels-grid,
+  html:not([data-static="1"]) #syn-rels-mount {
+    grid-template-columns: 1fr;
+  }
+  html:not([data-static="1"]) .rel-btn-h .rel-pill {
+    font-size: 8px;
+    padding: 2px 4px;
+  }
+  html:not([data-static="1"]) .rel-btn-v .rel-pill {
+    font-size: 7.8px;
+    padding: 2px 4px;
+  }
 }

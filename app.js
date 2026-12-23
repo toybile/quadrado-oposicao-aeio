@@ -432,8 +432,9 @@
               '<line x1="100" y1="0" x2="0" y2="100" class="diag-hit" data-diag-hit="rel:contraditoria-ei"/>' +
             '</svg>' +
             '<div class="diag-overlay">' +
-              '<button class="rel-pill rel-pill-diag rel-diag-pill rel-diag-ao" type="button" data-item-key="rel:contraditoria-ao" aria-label="Abrir detalhes das contraditórias A e O">Contraditórias · A↔O</button>' +
-              '<button class="rel-pill rel-pill-diag rel-diag-pill rel-diag-ei" type="button" data-item-key="rel:contraditoria-ei" aria-label="Abrir detalhes das contraditórias E e I">Contraditórias · E↔I</button>' +
+              '<button class="rel-pill rel-pill-diag rel-diag-pill rel-diag-ao" type="button" data-item-key="rel:contraditoria-ao" aria-label="Abrir detalhes das contraditórias A e O"><span class="diag-prefix">Contraditórias · </span>A↔O</button>' +
+              '<button class="rel-pill rel-pill-diag rel-diag-pill rel-diag-ei" type="button" data-item-key="rel:contraditoria-ei" aria-label="Abrir detalhes das contraditórias E e I"><span class="diag-prefix">Contraditórias · </span>E↔I</button>' +
+              '<span class="diag-mobile-caption" aria-hidden="true">Contraditórias</span>' +
             '</div>' +
           '</div>' +
 
@@ -550,7 +551,7 @@
       return '' +
         '<div><div class="detail-label">Regra lógica</div><p class="detail-p"><strong>' + escapeHtml(rel.rule) + '</strong></p></div>' +
         '<div><div class="detail-label">Tabela de inferências (Tradicional vs. Booleano)</div>' +
-          '<table class="detail-table"><thead><tr><th>Se</th><th>Tradicional</th><th>Booleano</th></tr></thead><tbody>' + rows + '</tbody></table>' +
+          '<div class="table-scroll"><table class="detail-table"><thead><tr><th>Se</th><th>Tradicional</th><th>Booleano</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
         '</div>' +
         '<div class="detail-box"><div class="detail-label">Por que?</div><p>' + escapeHtml(rel.inferences[0].why) + '</p></div>';
     }
@@ -591,7 +592,7 @@
       }).join('');
       return '' +
         '<div><div class="detail-label">Eduções (inferências imediatas)</div>' +
-          '<table class="detail-table"><thead><tr><th>Operação</th><th>Estatuto</th></tr></thead><tbody>' + edRows + '</tbody></table>' +
+          '<div class="table-scroll"><table class="detail-table"><thead><tr><th>Operação</th><th>Estatuto</th></tr></thead><tbody>' + edRows + '</tbody></table></div>' +
         '</div>' +
         '<div class="detail-box"><div class="detail-label">Contraexemplo / nota</div><p>' + escapeHtml(p.eductions[0].note) + '</p></div>';
     }
@@ -630,7 +631,7 @@
           '</div>' +
         '</div>' +
         '<div><div class="detail-label">Eduções (inferências imediatas)</div>' +
-          '<table class="detail-table"><thead><tr><th>Operação</th><th>Resultado</th><th>Tradicional</th><th>Booleano</th></tr></thead><tbody>' + edRows + '</tbody></table>' +
+          '<div class="table-scroll"><table class="detail-table"><thead><tr><th>Operação</th><th>Resultado</th><th>Tradicional</th><th>Booleano</th></tr></thead><tbody>' + edRows + '</tbody></table></div>' +
         '</div>' +
         '<div class="detail-box"><div class="detail-label">Linguagem natural &amp; casos-limite</div><ul style="padding-left:18px;display:flex;flex-direction:column;gap:5px;font-size:12.4px;line-height:1.44;color:var(--ink-soft);">' + natHtml + '</ul></div>';
     }
@@ -647,7 +648,7 @@
     return '' +
       '<div><div class="detail-label">Regra formal</div><p class="detail-p"><strong>' + escapeHtml(item.rule) + '</strong></p></div>' +
       '<div><div class="detail-label">Inferências válidas e indeterminações (?)</div>' +
-        '<table class="detail-table"><thead><tr><th>Se</th><th>Tradicional</th><th>Booleano</th><th>Justificativa</th></tr></thead><tbody>' + infRows + '</tbody></table>' +
+        '<div class="table-scroll"><table class="detail-table"><thead><tr><th>Se</th><th>Tradicional</th><th>Booleano</th><th>Justificativa</th></tr></thead><tbody>' + infRows + '</tbody></table></div>' +
       '</div>' +
       '<div class="detail-box detail-box-warn"><div class="detail-label">Pressuposto existencial (Tradicional vs. Booleano)</div><p>' + escapeHtml(item.existential) + '</p></div>' +
       '<div class="detail-box"><div class="detail-label">Falácia ou erro típico</div><p>' + escapeHtml(item.fallacy) + '</p></div>' +
@@ -913,8 +914,15 @@
 
   /* ---------- CLICK & ISOLATED HOVER ON ALL ITEMS ---------- */
   function activateItem(key) {
-    if (root.getAttribute('data-layout') === 'estudo') renderInspector(key);
-    else openModal(key);
+    if (root.getAttribute('data-layout') === 'estudo') {
+      renderInspector(key);
+      if (window.innerWidth <= 960) {
+        var insp = document.querySelector('.inspector');
+        if (insp && insp.scrollIntoView) insp.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+    } else {
+      openModal(key);
+    }
   }
 
   document.addEventListener('click', function (ev) {
