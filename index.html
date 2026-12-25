@@ -7,7 +7,7 @@
 <script>
   (function () {
     var themes = ['quadriculado', 'obsidian', 'editorial', 'claro', 'esboco'];
-    var layouts = ['quadrado', 'estudo', 'sintese'];
+    var layouts = ['quadrado', 'estudo', 'sintese', 'praticar'];
     var logics = ['tradicional', 'booleano'];
     var anims = ['hover', 'always', 'paused'];
 
@@ -62,6 +62,7 @@
         <button class="seg-btn" type="button" role="tab" data-set-layout="quadrado" aria-selected="true">Quadrado</button>
         <button class="seg-btn" type="button" role="tab" data-set-layout="estudo" aria-selected="false">Estudo</button>
         <button class="seg-btn" type="button" role="tab" data-set-layout="sintese" aria-selected="false">Síntese</button>
+        <button class="seg-btn" type="button" role="tab" data-set-layout="praticar" aria-selected="false">Praticar</button>
       </div>
 
       <!-- SIMULATE V/F TOGGLE (Quadrado view only) -->
@@ -217,6 +218,13 @@
         </article>
       </div>
     </section>
+  </main>
+
+  <!-- =================================================
+       VIEW 4: PRATICAR (Evocação ativa · 20 desafios)
+       ================================================= -->
+  <main class="view view-praticar" id="view-praticar" aria-label="Praticar Quadrado de Oposição">
+    <div class="aeio-quiz-shell" id="aeio-quiz-shell" aria-live="polite"></div>
   </main>
 
   <!-- FOOTER -->

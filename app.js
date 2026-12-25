@@ -288,7 +288,7 @@
   };
 
   var ALLOWED_THEMES = ['quadriculado', 'obsidian', 'editorial', 'claro', 'esboco'];
-  var ALLOWED_LAYOUTS = ['quadrado', 'estudo', 'sintese'];
+  var ALLOWED_LAYOUTS = ['quadrado', 'estudo', 'sintese', 'praticar'];
   var ALLOWED_LOGICS = ['tradicional', 'booleano'];
   var ALLOWED_ANIMS = ['hover', 'always', 'paused'];
 
@@ -967,6 +967,184 @@
     b.addEventListener('click', function () { setLayout(this.getAttribute('data-set-layout'), true); });
   });
 
+  /* ---------- PRATICAR (20 desafios artesanais AEIO) ---------- */
+  var AEIO_QUIZ = [
+    { id: 'aq01', cat: 'prop', regime: 'tradicional', sim: 'A:V', hlNodes: ['A', 'I'], hlEdge: 'subalterna-ai', prompt: 'Regime Tradicional (∃x Sx): se A = V, qual é o valor de I?', options: ['I = V (verdade desce)', 'I = F', 'I = ? (indeterminado)', 'Depende de P ser vazio'], correctIdx: 0, why: 'No regime tradicional há suplência existencial: se todos os S existentes são P, ao menos um S é P.' },
+    { id: 'aq02', cat: 'prop', regime: 'booleano', sim: 'A:V', hlNodes: ['A', 'I'], hlEdge: 'subalterna-ai', prompt: 'Regime Booleano (S pode ser ∅): se A = V, qual é o valor de I?', options: ['I = ? (indeterminado)', 'I = V', 'I = F', 'Sempre falsa'], correctIdx: 0, why: 'Se S for vazio (ex.: unicórnios), A é verdadeira por vacuidade, mas I afirma existência e fica falsa.' },
+    { id: 'aq03', cat: 'prop', regime: 'booleano', sim: 'A:V', hlNodes: ['A', 'O'], hlEdge: 'contraditoria-ao', prompt: 'Regime Booleano: se A = V, qual é o valor de O?', options: ['O = F (tautologia incondicional)', 'O = ?', 'O = V', 'Exige ∃x Sx'], correctIdx: 0, why: 'Contraditórias (A↔O) permanecem estritamente opostas mesmo quando S = ∅.' },
+    { id: 'aq04', cat: 'prop', regime: 'tradicional', sim: 'A:F', hlNodes: ['A', 'E'], hlEdge: 'contrarias', prompt: 'Regime Tradicional: se A = F, o que se segue para E?', options: ['E = ? (podem ser ambas F)', 'E = V obrigatoriamente', 'E = F obrigatoriamente', 'A e E são contraditórias'], correctIdx: 0, why: 'Contrárias nunca são ambas V, mas podem ser ambas F (em matéria contingente).' },
+    { id: 'aq05', cat: 'prop', regime: 'tradicional', sim: 'I:F', hlNodes: ['I', 'A'], hlEdge: 'subalterna-ai', prompt: 'Regime Tradicional: se I = F, qual é o valor de A?', options: ['A = F (falsidade sobe)', 'A = ?', 'A = V', 'Só E fica indeterminada'], correctIdx: 0, why: 'Na subalternação tradicional, a falsidade sobe: se nem um S é P, não podem todos ser P.' },
+    { id: 'aq06', cat: 'prop', regime: 'booleano', sim: 'E:V', hlNodes: ['E', 'A'], hlEdge: 'contrarias', prompt: 'Regime Booleano: se E = V, o que se segue para A?', options: ['A = ? (ambas podem ser V se S = ∅)', 'A = F', 'A = V', 'Contradição'], correctIdx: 0, why: 'Quando S = ∅, tanto ∀x(Sx→Px) quanto ∀x(Sx→¬Px) são verdadeiras por vacuidade.' },
+    { id: 'aq07', cat: 'prop', regime: 'tradicional', sim: 'I:V', hlNodes: ['I', 'O'], hlEdge: 'subcontrarias', prompt: 'Regime Tradicional: se I = V, qual é o valor de O?', options: ['O = ? (podem ser ambas V)', 'O = F', 'O = V', 'Depende da conversão'], correctIdx: 0, why: 'Subcontrárias não podem ser ambas F, mas podem perfeitamente ser ambas V.' },
+    { id: 'aq08', cat: 'prop', regime: 'booleano', sim: 'E:F', hlNodes: ['E', 'I'], hlEdge: 'contraditoria-ei', prompt: 'Regime Booleano: se E = F, qual é o valor de I?', options: ['I = V (tautologia incondicional)', 'I = ?', 'I = F', 'I só vale se P ≠ ∅'], correctIdx: 0, why: 'Negar ∀x(Sx→¬Px) equivale logicamente a ∃x(Sx∧Px), sem pressuposto adicional.' },
+    { id: 'aq09', cat: 'nat', regime: 'tradicional', sim: '', hlNodes: ['O'], hlEdge: '', prompt: 'Em lógica categórica, “Nem todo aluno passou” equivale a qual forma?', options: ['O — Algum S não é P', 'E — Nenhum S é P', 'I — Algum S é P', 'A — Todo S é P'], correctIdx: 0, why: '“Nem todo S é P” nega A: é exatamente a contraditória O (“Algum S não é P”).' },
+    { id: 'aq10', cat: 'nat', regime: 'tradicional', sim: '', hlNodes: ['A'], hlEdge: '', prompt: 'Como se traduz corretamente “Só cidadãos podem votar” para a forma padrão?', options: ['Todo votante é cidadão (Todo P é S)', 'Todo cidadão é votante (Todo S é P)', 'Algum cidadão vota', 'Nenhum cidadão deixa de votar'], correctIdx: 0, why: '“Só S é P” inverte sujeito e predicado: significa que ninguém fora de S é P, isto é, Todo P é S.' },
+    { id: 'aq11', cat: 'nat', regime: 'tradicional', sim: '', hlNodes: ['I', 'O'], hlEdge: 'subcontrarias', prompt: 'Em lógica formal, “apenas alguns S são P” corresponde a:', options: ['Conjunção I ∧ O', 'Somente I', 'Somente O', 'Contrárias A e E'], correctIdx: 0, why: '“Algum” formal significa “ao menos um” (não exclui todos). Para dizer “só alguns”, unimos I e O.' },
+    { id: 'aq12', cat: 'nat', regime: 'tradicional', sim: '', hlNodes: ['I'], hlEdge: '', prompt: 'Se “Todos os S são P” é verdadeira (com S ≠ ∅), “Alguns S são P” é:', options: ['Verdadeira (algum = ao menos um)', 'Falsa (exclui todos)', 'Indeterminada', 'Contraditória'], correctIdx: 0, why: 'Em lógica formal, “algum” não implica “nem todos”; essa exclusão é só implicatura cotidiana.' },
+    { id: 'aq13', cat: 'rel', regime: 'tradicional', sim: '', hlNodes: ['O'], hlEdge: '', prompt: 'Quais termos estão distribuídos em O (“Algum S não é P”)?', options: ['Apenas P (predicado)', 'Apenas S (sujeito)', 'Ambos (S e P)', 'Nenhum'], correctIdx: 0, why: 'O fala apenas de parte de S, mas exclui esse indivíduo de toda a extensão de P.' },
+    { id: 'aq14', cat: 'rel', regime: 'tradicional', sim: '', hlNodes: ['E'], hlEdge: '', prompt: 'Em qual proposição AMBOS os termos (S e P) estão distribuídos?', options: ['E — Nenhum S é P', 'A — Todo S é P', 'I — Algum S é P', 'O — Algum S não é P'], correctIdx: 0, why: 'E exclui totalmente toda a classe S de toda a classe P (simetricamente).' },
+    { id: 'aq15', cat: 'rel', regime: 'booleano', sim: '', hlNodes: ['A'], hlEdge: '', prompt: 'Qual edução de A (“Todo S é P”) é INVÁLIDA mesmo no regime tradicional?', options: ['Conversão simples (“Todo P é S”)', 'Obversão (“Nenhum S é não-P”)', 'Contraposição (“Todo não-P é não-S”)', 'Conversão por limitação (no trad.)'], correctIdx: 0, why: 'Contraexemplo: “Todo homem é animal” (V) não implica “Todo animal é homem” (F).' },
+    { id: 'aq16', cat: 'rel', regime: 'booleano', sim: '', hlNodes: ['A', 'I'], hlEdge: 'subalterna-ai', prompt: 'Inferir “Algum unicórnio voa” de “Todo unicórnio voa” comete qual falácia?', options: ['Falácia existencial', 'Falsa dicotomia', 'Petição de princípio', 'Afirmação do consequente'], correctIdx: 0, why: 'Extrai existência (∃x) de uma universal sobre classe vazia no regime booleano.' },
+    { id: 'aq17', cat: 'rel', regime: 'tradicional', sim: 'A:F', hlNodes: ['A', 'E'], hlEdge: 'contrarias', prompt: 'Concluir “Nenhum político é honesto” só porque “Todos são honestos” é falsa é:', options: ['Confundir contrárias com contraditórias (falsa dicotomia)', 'Subalternação válida', 'Contraposição', 'Obversão correta'], correctIdx: 0, why: 'A falsidade de A prova O (“algum não é”), nunca E (“nenhum é”).' },
+    { id: 'aq18', cat: 'rel', regime: 'tradicional', sim: '', hlNodes: ['A', 'O'], hlEdge: 'contraditoria-ao', prompt: 'Qual par de diagonais forma as contraditórias no Quadrado de Oposição?', options: ['A ↔ O e E ↔ I', 'A — E e I — O', 'A → I e E → O', 'A ↔ E e O ↔ I'], correctIdx: 0, why: 'Contrárias ficam na aresta superior (A—E); as diagonais cruzadas são contraditórias (A↔O, E↔I).' },
+    { id: 'aq19', cat: 'rel', regime: 'booleano', sim: '', hlNodes: ['E', 'I'], hlEdge: '', prompt: 'Quais conversões simples são equivalentes sem nenhum pressuposto existencial?', options: ['E e I', 'A e O', 'A e E', 'I e O'], correctIdx: 0, why: 'Exclusão mútua (S∩P=∅) e interseção não vazia (S∩P≠∅) são perfeitamente simétricas.' },
+    { id: 'aq20', cat: 'prop', regime: 'booleano', sim: 'O:F', hlNodes: ['O', 'A'], hlEdge: 'contraditoria-ao', prompt: 'Regime Booleano: se O = F, o que se segue para A e I?', options: ['A = V e I = ?', 'A = V e I = V', 'A = ? e I = ?', 'A = F e I = F'], correctIdx: 0, why: 'Por contradição A = V, mas sem pressuposto existencial S pode ser vazio, deixando I = ?.' }
+  ];
+
+  var AEIO_PROG_KEY = 'aeio-progress-v1';
+  var aeioProg = (function () {
+    try { var r = localStorage.getItem(AEIO_PROG_KEY); if (r) return JSON.parse(r); } catch (e) {}
+    return { solved: {}, bestScore: 0 };
+  })();
+  function saveAeioProg() {
+    try { localStorage.setItem(AEIO_PROG_KEY, JSON.stringify(aeioProg)); } catch (e) {}
+    try {
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({ type: 'atlas-progress', module: 'aeio', doneCount: Object.keys(aeioProg.solved).length, totalCount: AEIO_QUIZ.length, bestScore: aeioProg.bestScore }, '*');
+      }
+    } catch (e) {}
+  }
+
+  var qState = { filter: 'all', deck: [], idx: 0, choice: null, score: 0, streak: 0, finished: false };
+
+  function shuffleArr(arr) {
+    var a = arr.slice();
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+
+  function miniSquareSvg(hlNodes, hlEdge) {
+    var edges = {
+      contrarias: [40, 26, 200, 26, 'solid'],
+      subcontrarias: [40, 124, 200, 124, 'dashed'],
+      'subalterna-ai': [40, 26, 40, 124, 'solid'],
+      'subalterna-eo': [200, 26, 200, 124, 'solid'],
+      'contraditoria-ao': [40, 26, 200, 124, 'solid'],
+      'contraditoria-ei': [200, 26, 40, 124, 'solid']
+    };
+    var pos = { A: [40, 26], E: [200, 26], I: [40, 124], O: [200, 124] };
+    var out = '<svg viewBox="0 0 240 150" width="240" height="150" aria-hidden="true">';
+    Object.keys(edges).forEach(function (k) {
+      var e = edges[k];
+      var active = hlEdge === k;
+      var col = active ? 'var(--accent)' : 'var(--border)';
+      var sw = active ? '3' : '1.3';
+      var dash = e[4] === 'dashed' ? ' stroke-dasharray="4 3"' : '';
+      out += '<line x1="' + e[0] + '" y1="' + e[1] + '" x2="' + e[2] + '" y2="' + e[3] + '" stroke="' + col + '" stroke-width="' + sw + '"' + dash + '/>';
+    });
+    ['A', 'E', 'I', 'O'].forEach(function (L) {
+      var p = pos[L];
+      var active = hlNodes && hlNodes.indexOf(L) !== -1;
+      out += '<rect x="' + (p[0] - 18) + '" y="' + (p[1] - 16) + '" width="36" height="32" rx="7" fill="' + (active ? 'var(--ink)' : 'var(--surface)') + '" stroke="' + (active ? 'var(--ink)' : 'var(--border-strong)') + '" stroke-width="' + (active ? '2' : '1.4') + '"/>';
+      out += '<text x="' + p[0] + '" y="' + (p[1] + 5) + '" text-anchor="middle" font-family="Georgia, serif" font-size="14" font-weight="700" fill="' + (active ? 'var(--bg)' : 'var(--ink)') + '">' + L + '</text>';
+    });
+    return out + '</svg>';
+  }
+
+  function shuffleAeioItem(q) {
+    var idxs = shuffleArr(q.options.map(function (_, i) { return i; }));
+    return {
+      id: q.id, cat: q.cat, regime: q.regime, sim: q.sim, hlNodes: q.hlNodes, hlEdge: q.hlEdge,
+      prompt: q.prompt,
+      options: idxs.map(function (i) { return q.options[i]; }),
+      correctIdx: idxs.indexOf(q.correctIdx),
+      why: q.why
+    };
+  }
+
+  function startAeioQuiz(filter) {
+    qState.filter = filter;
+    var pool = AEIO_QUIZ.filter(function (q) { return filter === 'all' || q.cat === filter; });
+    qState.deck = shuffleArr(pool).slice(0, Math.min(10, pool.length)).map(shuffleAeioItem);
+    qState.idx = 0; qState.choice = null; qState.score = 0; qState.streak = 0; qState.finished = false;
+    renderAeioQuiz();
+  }
+
+  function answerAeioQuiz(optIdx) {
+    if (qState.choice !== null || qState.finished) return;
+    var q = qState.deck[qState.idx];
+    qState.choice = optIdx;
+    if (optIdx === q.correctIdx) {
+      qState.score++; qState.streak++; aeioProg.solved[q.id] = true; saveAeioProg();
+    } else {
+      qState.streak = 0;
+    }
+    renderAeioQuiz();
+  }
+
+  function nextAeioQuiz() {
+    if (qState.idx + 1 >= qState.deck.length) {
+      qState.finished = true;
+      if (qState.score > aeioProg.bestScore) { aeioProg.bestScore = qState.score; saveAeioProg(); }
+    } else {
+      qState.idx++; qState.choice = null;
+    }
+    renderAeioQuiz();
+  }
+
+  function renderAeioQuiz() {
+    var shell = document.getElementById('aeio-quiz-shell');
+    if (!shell) return;
+    if (!qState.deck.length) { startAeioQuiz('all'); return; }
+    var top = '<div class="aq-top"><div class="aq-filters" role="tablist">' +
+      [['all', 'Intercalado (10)'], ['prop', 'V/F/?'], ['nat', 'Linguagem natural'], ['rel', 'Relações & Dist.']].map(function (it) {
+        return '<button type="button" role="tab" class="aq-pill" data-aq-filter="' + it[0] + '" aria-selected="' + String(qState.filter === it[0]) + '">' + it[1] + '</button>';
+      }).join('') +
+      '</div><div class="aq-stats"><span>Rodada <strong>' + (qState.finished ? qState.deck.length : qState.idx + 1) + '/' + qState.deck.length + '</strong></span><span>Acertos <strong>' + qState.score + '</strong></span><span>Sequência <strong>' + qState.streak + '</strong></span></div></div>';
+
+    if (qState.finished) {
+      shell.innerHTML = top + '<div class="aq-summary"><h2>Rodada concluída: ' + qState.score + ' / ' + qState.deck.length + '</h2>' +
+        '<p style="color:var(--muted);font-size:13px;">Progresso acumulado: ' + Object.keys(aeioProg.solved).length + ' / ' + AEIO_QUIZ.length + ' desafios dominados.</p>' +
+        '<div class="aq-actions"><button type="button" class="aq-btn-primary" data-aq-filter="' + qState.filter + '">Nova rodada</button>' +
+        '<button type="button" class="aq-btn-sec" data-set-layout="quadrado">Voltar ao Quadrado</button></div></div>';
+      return;
+    }
+    var q = qState.deck[qState.idx];
+    var ans = qState.choice !== null;
+    var opts = q.options.map(function (o, i) {
+      var cls = 'aq-opt';
+      if (ans) {
+        if (i === q.correctIdx) cls += ' is-correct';
+        else if (i === qState.choice) cls += ' is-wrong';
+      }
+      return '<button type="button" class="' + cls + '" data-aq-opt="' + i + '"' + (ans ? ' disabled' : '') + '><span class="aq-key">' + (i + 1) + '</span><span>' + escapeHtml(o) + '</span></button>';
+    }).join('');
+    var fb = ans
+      ? '<div class="aq-fb ' + (qState.choice === q.correctIdx ? 'is-ok' : 'is-err') + '"><strong>' + (qState.choice === q.correctIdx ? 'Correto. ' : 'Resposta correta: opção ' + (q.correctIdx + 1) + '. ') + '</strong>' + escapeHtml(q.why) + '</div>' +
+        '<div class="aq-actions"><button type="button" class="aq-btn-primary" id="aq-next">' + (qState.idx + 1 >= qState.deck.length ? 'Ver resultado' : 'Próxima →') + '</button>' +
+        (q.sim ? '<button type="button" class="aq-btn-sec" data-aq-try-sim="' + q.sim + '" data-aq-try-regime="' + q.regime + '">Testar no Quadrado</button>' : '') + '</div>'
+      : '';
+    shell.innerHTML = top + '<div class="aq-card">' +
+      '<div class="aq-visual-col">' +
+        '<span class="aq-regime-chip">Regime: ' + (q.regime === 'booleano' ? 'Booleano (S pode ser ∅)' : 'Tradicional (∃x Sx)') + '</span>' +
+        '<div class="aq-mini-sq">' + miniSquareSvg(q.hlNodes, q.hlEdge) + '</div>' +
+        '<div class="aq-hint">' + (q.sim ? 'Suposição destacada: <strong>' + q.sim.replace(':', ' = ') + '</strong>' : 'Observe os vértices e a aresta em destaque.') + '</div>' +
+      '</div>' +
+      '<div class="aq-q-col">' +
+        '<div class="aq-kicker">Evocação ativa · atalhos 1–4</div>' +
+        '<div class="aq-prompt">' + escapeHtml(q.prompt) + '</div>' +
+        '<div class="aq-opts">' + opts + '</div>' + fb +
+      '</div></div>';
+  }
+
+  document.addEventListener('click', function (ev) {
+    var af = ev.target.closest('[data-aq-filter]');
+    if (af) { startAeioQuiz(af.getAttribute('data-aq-filter')); return; }
+    var ao = ev.target.closest('[data-aq-opt]');
+    if (ao) { answerAeioQuiz(Number(ao.getAttribute('data-aq-opt'))); return; }
+    if (ev.target.closest('#aq-next')) { nextAeioQuiz(); return; }
+    var ts = ev.target.closest('[data-aq-try-sim]');
+    if (ts) {
+      setLogic(ts.getAttribute('data-aq-try-regime'), true);
+      setLayout('quadrado', true);
+      setSimBarOpen(true);
+      applySimulation(ts.getAttribute('data-aq-try-sim'));
+    }
+  });
+
   /* Keyboard shortcuts */
   document.addEventListener('keydown', function (ev) {
     if (ev.key === 'Escape') {
@@ -980,6 +1158,9 @@
     } else if (root.getAttribute('data-layout') === 'estudo') {
       if (ev.key === 'ArrowLeft') stepInspector(-1);
       else if (ev.key === 'ArrowRight') stepInspector(1);
+    } else if (root.getAttribute('data-layout') === 'praticar' && !qState.finished) {
+      if (['1', '2', '3', '4'].indexOf(ev.key) !== -1 && qState.choice === null) answerAeioQuiz(Number(ev.key) - 1);
+      else if (ev.key === 'Enter' && qState.choice !== null) nextAeioQuiz();
     }
   });
 
@@ -991,6 +1172,7 @@
   setSimBarOpen(simPanelOpen);
   applySimulation(simKey);
   renderInspector(selectedKey);
+  startAeioQuiz('all');
 
   if (params.get('modal')) openModal(params.get('modal'));
 
@@ -1049,7 +1231,7 @@
         return !(a.right <= b.left + 1 || a.left >= b.right - 1 || a.bottom <= b.top + 1 || a.top >= b.bottom - 1);
       }
 
-      ['quadrado', 'estudo', 'sintese'].forEach(function (ly) {
+      ['quadrado', 'estudo', 'sintese', 'praticar'].forEach(function (ly) {
         setLayout(ly, false);
         var shell = document.querySelector('.page-shell');
         overflows[ly] = {
@@ -1090,7 +1272,8 @@
         logic16: { passed: logicPassed, failed: logicFailed },
         overflows: overflows,
         overlaps: overlaps,
-        allItemsOk: itemChecks.every(function (c) { return c.len > 120; })
+        allItemsOk: itemChecks.every(function (c) { return c.len > 120; }),
+        quizCount: AEIO_QUIZ.length
       };
 
       var pre = document.createElement('pre');

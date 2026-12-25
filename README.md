@@ -21,14 +21,14 @@ Site interativo e minimalista das **proposições categóricas A, E, I, O** e do
   - **Distribuição de S e P**, **Lógica de 1ª ordem**, **Eduções** (conversão simples/por limitação, obversão, contraposição) e armadilhas de **linguagem natural** (`"só S é P"`, `"nem todo"`, `"apenas alguns"`, singulares e indefinidas).
 - **Alternador `Tradicional | Booleano` no topo:** no modo `Booleano`, as 4 linhas externas ficam tracejadas suaves e os marcadores existenciais `×` de `A` e `E` desaparecem dos diagramas de Venn — deixando apenas as **contraditórias** sólidas e incondicionais.
 - **Simulador de propagação `V / F / ?`:** propagação lógica exata (16/16 casos verificados em ambos os regimes).
-- **3 layouts:** `Quadrado` (foco visual + modal + simulador sob demanda), `Estudo` (split com inspetor em abas e simulador integrado) e `Síntese` (referência editorial em 3 faixas).
+- **4 layouts:** `Quadrado` (foco visual + modal + simulador sob demanda), `Estudo` (split com inspetor em abas e simulador integrado), `Síntese` (referência editorial em 3 faixas) e **`Praticar`** (20 desafios de recuperação ativa por família: propagação, linguagem natural e relações/eduções, com mini-quadrado SVG, feedback imediato e atalho **`Testar no Quadrado`**).
 - **5 temas ao vivo** (mesma família visual de `10-categorias-do-ser`): `Quadriculado`, `Obsidian Dark`, `Editorial`, `Claro` e `Esboço`.
 - **Responsividade mobile e tablet:** adaptado para celulares (`360px`+) mantendo o quadrado com os 4 eixos explícitos, zero overflow horizontal e modais em formato de folha inferior.
-- **Nitidez nativa 1:1 e zero scroll** em desktop, acessível por teclado (`←` / `→` / `Esc`) e respeitando `prefers-reduced-motion`.
+- **Nitidez nativa 1:1 e zero scroll** em desktop, acessível por teclado (`←` / `→` / `1–4` / `Enter` / `Esc`) e respeitando `prefers-reduced-motion`.
 
 ## Parâmetros de URL úteis
 
-- `#layout=quadrado|estudo|sintese`
+- `#layout=quadrado|estudo|sintese|praticar`
 - `#logic=tradicional|booleano`
 - `#theme=quadriculado|obsidian|editorial|claro|esboco`
 - `#anim=hover|always|paused`
