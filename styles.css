@@ -294,10 +294,13 @@
    ===================================================== */
 * { box-sizing: border-box; margin: 0; padding: 0; }
 
-html, body {
+html:not([data-static="1"]),
+html:not([data-static="1"]) body {
   width: 100%;
-  height: 100%;
-  overflow: hidden;
+  height: auto;
+  min-height: 100dvh;
+  overflow-x: hidden;
+  overflow-y: auto;
   background-color: var(--bg);
   color: var(--ink);
   font-family: var(--font-sans);
@@ -305,17 +308,18 @@ html, body {
 }
 
 .page-shell {
-  width: 100vw;
-  height: 100vh;
-  height: 100dvh;
-  overflow: hidden;
+  width: 100%;
+  height: auto;
+  min-height: 100dvh;
+  overflow-x: hidden;
+  overflow-y: visible;
   background-color: var(--bg);
   background-image: var(--bg-pattern);
   background-size: var(--bg-pattern-size);
-  padding: clamp(12px, 1.8vh, 22px) clamp(18px, 2.2vw, 40px) clamp(10px, 1.4vh, 18px);
+  padding: 22px clamp(18px, 3vw, 44px) 58px;
   display: flex;
   flex-direction: column;
-  gap: clamp(10px, 1.5vh, 16px);
+  gap: 22px;
   position: relative;
 }
 
@@ -353,16 +357,31 @@ html, body {
 
 [data-static="1"] .footer-right-static { display: inline !important; }
 
+[data-static="1"] .topbar,
+[data-static="1"] .view,
+[data-static="1"] .footer {
+  max-width: none;
+  margin: 0;
+}
+
+[data-static="1"] .view {
+  flex: 1 1 0;
+  min-height: 0;
+}
+
 /* =====================================================
    UNIFIED TOP BAR
    ===================================================== */
 .topbar {
   flex: 0 0 auto;
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: clamp(10px, 1.2vw, 20px);
-  padding-bottom: clamp(8px, 1.2vh, 13px);
+  padding-bottom: 12px;
   border-bottom: 1px solid var(--border);
   position: relative;
   z-index: 30;
@@ -585,13 +604,16 @@ button:focus-visible,
 }
 
 /* =====================================================
-   VIEW SWITCHING
+   VIEW SWITCHING (fluxo natural fora do modo static)
    ===================================================== */
 .view {
   display: none;
-  flex: 1 1 0;
-  min-height: 0;
+  flex: none;
+  height: auto;
+  min-height: auto;
   width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
 }
 
 [data-layout="quadrado"] .view-quadrado { display: flex; }
@@ -604,29 +626,42 @@ button:focus-visible,
 .view-quadrado {
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: clamp(8px, 1.3vh, 14px);
+  justify-content: flex-start;
+  gap: 18px;
 }
 
 .sq-stage {
-  flex: 1 1 0;
-  min-height: 0;
+  flex: none;
+  height: auto;
   width: 100%;
-  max-width: 1220px;
+  max-width: 1120px;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
+[data-static="1"] .sq-stage {
+  flex: 1 1 0;
+  min-height: 0;
+  max-width: 1220px;
+}
+
 /* Outer frame with 4 EXPLICIT axes */
 .sq-frame {
   width: 100%;
-  height: 100%;
+  height: auto;
+  min-height: 0;
   display: grid;
   grid-template-columns: clamp(106px, 9.2vw, 136px) minmax(0, 1fr) clamp(106px, 9.2vw, 136px);
-  grid-template-rows: auto minmax(0, 1fr) auto;
-  gap: clamp(4px, 0.7vh, 8px) clamp(8px, 1vw, 16px);
+  grid-template-rows: auto auto auto;
+  gap: 10px clamp(8px, 1vw, 16px);
   align-items: stretch;
+}
+
+[data-static="1"] .sq-frame {
+  height: 100%;
+  min-height: 0;
+  grid-template-rows: auto minmax(0, 1fr) auto;
 }
 
 .axis-top {
@@ -635,7 +670,7 @@ button:focus-visible,
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 3px;
+  gap: 6px;
 }
 
 .axis-bottom {
@@ -644,7 +679,7 @@ button:focus-visible,
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 3px;
+  gap: 6px;
 }
 
 .axis-left {
@@ -695,6 +730,7 @@ button:focus-visible,
 .axis-bracket-h {
   width: 78%;
   height: 7px;
+  flex-shrink: 0;
   border-left: 1.5px solid var(--border-strong);
   border-right: 1.5px solid var(--border-strong);
 }
@@ -733,10 +769,14 @@ button:focus-visible,
   grid-row: 2;
   display: grid;
   grid-template-columns: minmax(175px, 1.02fr) minmax(170px, 1.25fr) minmax(175px, 1.02fr);
-  grid-template-rows: minmax(112px, 1fr) minmax(94px, 0.88fr) minmax(112px, 1fr);
+  grid-template-rows: minmax(175px, auto) minmax(136px, auto) minmax(175px, auto);
   min-height: 0;
   min-width: 0;
   align-items: stretch;
+}
+
+[data-static="1"] .sq-grid {
+  grid-template-rows: minmax(112px, 1fr) minmax(94px, 0.88fr) minmax(112px, 1fr);
 }
 
 /* Proposition corner cards (A, E, I, O) */
@@ -745,11 +785,11 @@ button:focus-visible,
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 12px;
-  padding: clamp(9px, 1.2vh, 14px) clamp(11px, 1vw, 16px);
+  padding: 14px 16px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: clamp(3px, 0.5vh, 6px);
+  gap: 8px;
   color: inherit;
   font-family: inherit;
   text-align: left;
@@ -821,12 +861,18 @@ button:focus-visible,
 .val-badge.is-Q { display: inline-block; background: var(--val-q-bg); color: var(--val-q-fg); border-color: var(--val-q-bd); }
 
 .prop-venn {
-  flex: 1 1 0;
+  flex: none;
+  height: 104px;
   min-height: 0;
   display: flex;
   align-items: center;
   justify-content: center;
   overflow: hidden;
+}
+
+[data-static="1"] .prop-venn {
+  flex: 1 1 0;
+  height: auto;
 }
 
 .prop-venn svg {
@@ -1120,10 +1166,11 @@ button:focus-visible,
   flex: 0 0 auto;
   width: 100%;
   max-width: 1120px;
+  margin-top: 2px;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 10px;
-  padding: 7px 14px;
+  padding: 10px 16px;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -1189,18 +1236,20 @@ button:focus-visible,
 }
 
 /* =====================================================
-   VIEW 2: ESTUDO (Split Master-Detail)
+   VIEW 2: ESTUDO (Split Master-Detail com quadrado sticky)
    ===================================================== */
 .view-estudo {
-  grid-template-columns: minmax(0, 1.52fr) minmax(350px, 1fr);
-  gap: clamp(14px, 1.6vw, 24px);
-  align-items: stretch;
+  grid-template-columns: minmax(0, 1.28fr) minmax(380px, 1fr);
+  gap: 24px;
+  align-items: start;
 }
 
 .estudo-left {
+  position: sticky;
+  top: 20px;
   display: flex;
   flex-direction: column;
-  gap: clamp(8px, 1.1vh, 12px);
+  gap: 12px;
   min-height: 0;
   min-width: 0;
 }
@@ -1210,12 +1259,17 @@ button:focus-visible,
 }
 
 .sq-stage-compact .sq-frame {
+  min-height: 0;
   grid-template-columns: clamp(92px, 7.6vw, 118px) minmax(0, 1fr) clamp(92px, 7.6vw, 118px);
 }
 
 .sq-stage-compact .sq-grid {
   grid-template-columns: minmax(140px, 1fr) minmax(136px, 1.1fr) minmax(140px, 1fr);
-  grid-template-rows: minmax(100px, 1fr) minmax(80px, 0.85fr) minmax(100px, 1fr);
+  grid-template-rows: minmax(150px, auto) minmax(112px, auto) minmax(150px, auto);
+}
+
+.sq-stage-compact .prop-venn {
+  height: 84px;
 }
 
 .sq-stage-compact .axis-sub { display: none; }
@@ -1228,10 +1282,11 @@ button:focus-visible,
   border-radius: 12px;
   display: flex;
   flex-direction: column;
+  height: auto;
   min-height: 0;
   min-width: 0;
   box-shadow: var(--card-shadow);
-  overflow: hidden;
+  overflow: visible;
 }
 
 .insp-head {
@@ -1294,13 +1349,14 @@ button:focus-visible,
 }
 
 .insp-body {
-  flex: 1 1 0;
+  flex: none;
+  height: auto;
   min-height: 0;
-  padding: clamp(12px, 1.6vh, 18px) clamp(16px, 1.4vw, 22px);
-  overflow-y: auto;
+  padding: 18px 22px;
+  overflow: visible;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 14px;
 }
 
 .insp-foot {
@@ -1341,8 +1397,8 @@ button:focus-visible,
 }
 
 .detail-p {
-  font-size: clamp(12px, 0.8vw, 13.4px);
-  line-height: 1.48;
+  font-size: 13.8px;
+  line-height: 1.56;
   color: var(--ink-soft);
 }
 
@@ -1428,7 +1484,8 @@ button:focus-visible,
    ===================================================== */
 .view-sintese {
   flex-direction: column;
-  justify-content: space-between;
+  justify-content: flex-start;
+  gap: 6px;
   min-height: 0;
 }
 
@@ -1436,15 +1493,15 @@ button:focus-visible,
   display: grid;
   grid-template-columns: clamp(148px, 12.5vw, 196px) minmax(0, 1fr);
   gap: clamp(16px, 1.8vw, 28px);
-  align-items: center;
-  padding: clamp(10px, 1.3vh, 16px) 0;
+  align-items: start;
+  padding: 24px 0;
   border-bottom: 1px solid var(--border);
   min-height: 0;
 }
 
-.syn-band-props { flex: 1.25 1 0; }
-.syn-band-rels  { flex: 1 1 0; }
-.syn-band-nuances { flex: 0.78 1 0; border-bottom: none; }
+.syn-band-props { flex: none; height: auto; }
+.syn-band-rels  { flex: none; height: auto; }
+.syn-band-nuances { flex: none; height: auto; border-bottom: none; }
 
 .syn-rail {
   border-left: 2.5px solid var(--border-strong);
@@ -1477,8 +1534,8 @@ button:focus-visible,
 .syn-grid-4 {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: clamp(10px, 1.1vw, 18px);
-  height: 100%;
+  gap: 16px;
+  height: auto;
   min-height: 0;
 }
 
@@ -1536,12 +1593,12 @@ button:focus-visible,
 }
 
 .syn-venn {
-  flex: 1 1 0;
+  flex: none;
+  height: 88px;
   min-height: 0;
   display: flex;
   align-items: center;
   justify-content: center;
-  max-height: 92px;
 }
 
 .syn-venn svg {
@@ -1553,26 +1610,26 @@ button:focus-visible,
 }
 
 .syn-meta {
-  font-size: clamp(10.8px, 0.72vw, 12px);
-  line-height: 1.35;
+  font-size: 12.6px;
+  line-height: 1.48;
   color: var(--muted);
 }
 
 .syn-note {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 5px;
 }
 
 .syn-note h3 {
   font-family: var(--font-serif);
-  font-size: clamp(14px, 0.95vw, 15.5px);
+  font-size: 15.5px;
   color: var(--ink);
 }
 
 .syn-note p {
-  font-size: clamp(11px, 0.72vw, 12.2px);
-  line-height: 1.42;
+  font-size: 13px;
+  line-height: 1.52;
   color: var(--ink-soft);
 }
 
@@ -1581,13 +1638,16 @@ button:focus-visible,
    ===================================================== */
 .footer {
   flex: 0 0 auto;
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding-top: clamp(6px, 0.9vh, 9px);
+  padding-top: 12px;
   border-top: 1px solid var(--border-soft);
-  font-size: clamp(10.5px, 0.68vw, 11.5px);
+  font-size: 11.5px;
   color: var(--faint);
 }
 
@@ -1791,6 +1851,7 @@ button:focus-visible,
     gap: 14px;
   }
   html:not([data-static="1"]) .estudo-left {
+    position: static;
     gap: 10px;
   }
   html:not([data-static="1"]) .inspector {
@@ -1854,6 +1915,7 @@ button:focus-visible,
     grid-template-rows: auto auto auto;
     gap: 4px 4px;
     height: auto;
+    min-height: auto;
   }
   html:not([data-static="1"]) .axis-left {
     justify-content: center;
@@ -1914,7 +1976,8 @@ button:focus-visible,
     font-size: 9.5px;
     padding: 1px 5px;
   }
-  html:not([data-static="1"]) .prop-venn {
+  html:not([data-static="1"]) .prop-venn,
+  html:not([data-static="1"]) .sq-stage-compact .prop-venn {
     flex: none;
     height: 52px;
   }
@@ -2051,9 +2114,11 @@ html[data-layout="praticar"] .view-praticar {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  flex: 1 1 0;
-  min-height: 0;
+  justify-content: flex-start;
+  flex: none;
+  height: auto;
+  min-height: auto;
+  padding-top: 6px;
 }
 
 html[data-layout="praticar"] #btn-sim-toggle {
@@ -2061,12 +2126,12 @@ html[data-layout="praticar"] #btn-sim-toggle {
 }
 
 .aeio-quiz-shell {
-  width: min(940px, 100%);
-  height: 100%;
+  width: min(920px, 100%);
+  height: auto;
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  gap: 10px;
+  justify-content: flex-start;
+  gap: 14px;
   min-height: 0;
 }
 
@@ -2100,29 +2165,31 @@ html[data-layout="praticar"] #btn-sim-toggle {
 .aq-stats strong { color: var(--ink); }
 
 .aq-card {
-  flex: 1 1 0;
-  max-height: 430px;
-  min-height: 0;
+  flex: none;
+  max-height: none;
+  height: auto;
+  min-height: 350px;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 14px;
   display: grid;
   grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.18fr);
-  overflow: hidden;
+  overflow: visible;
   box-shadow: var(--card-shadow);
 }
 
 .aq-visual-col {
   background: var(--surface-alt);
   border-right: 1px solid var(--border-soft);
-  padding: 18px 20px;
+  border-radius: 13px 0 0 13px;
+  padding: 26px 28px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 12px;
+  gap: 14px;
   min-height: 0;
-  overflow-y: auto;
+  overflow: visible;
 }
 
 .aq-regime-chip {
@@ -2150,32 +2217,32 @@ html[data-layout="praticar"] #btn-sim-toggle {
 .aq-hint { font-size: 12px; color: var(--muted); text-align: center; line-height: 1.4; }
 
 .aq-q-col {
-  padding: 18px 24px;
+  padding: 26px 28px;
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: 10px;
+  gap: 14px;
   min-height: 0;
-  overflow-y: auto;
+  overflow: visible;
 }
 
-.aq-kicker { font-size: 11px; font-weight: 700; color: var(--muted); }
-.aq-prompt { font-size: clamp(14.5px, 1.25vw, 17.5px); font-weight: 700; line-height: 1.34; color: var(--ink); }
-.aq-opts { display: flex; flex-direction: column; gap: 6px; }
+.aq-kicker { font-size: 11.5px; font-weight: 700; color: var(--muted); }
+.aq-prompt { font-size: 17.5px; font-weight: 700; line-height: 1.38; color: var(--ink); }
+.aq-opts { display: flex; flex-direction: column; gap: 7px; }
 .aq-opt {
   appearance: none;
   text-align: left;
   font-family: var(--font-sans);
-  font-size: 12.6px;
+  font-size: 13.4px;
   color: var(--ink-soft);
   background: var(--surface-alt);
   border: 1px solid var(--border);
   border-radius: 8px;
-  padding: 8px 11px;
+  padding: 10px 13px;
   cursor: pointer;
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 9px;
 }
 .aq-opt:hover:not(:disabled) { border-color: var(--hover-border); background: var(--surface); color: var(--ink); }
 .aq-key {
@@ -2221,6 +2288,6 @@ html[data-layout="praticar"] #btn-sim-toggle {
   html[data-layout="praticar"] .view-praticar { flex: none; height: auto; min-height: auto; }
   .aeio-quiz-shell { height: auto; }
   .aq-card { flex: none; max-height: none; display: flex; flex-direction: column; }
-  .aq-visual-col { border-right: 0; border-bottom: 1px solid var(--border-soft); overflow: visible; }
-  .aq-q-col { overflow: visible; }
+  .aq-visual-col { border-right: 0; border-bottom: 1px solid var(--border-soft); border-radius: 13px 13px 0 0; overflow: visible; padding: 18px; }
+  .aq-q-col { overflow: visible; padding: 18px; }
 }

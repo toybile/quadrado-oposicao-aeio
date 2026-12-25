@@ -24,7 +24,7 @@ Site interativo e minimalista das **proposições categóricas A, E, I, O** e do
 - **4 layouts:** `Quadrado` (foco visual + modal + simulador sob demanda), `Estudo` (split com inspetor em abas e simulador integrado), `Síntese` (referência editorial em 3 faixas) e **`Praticar`** (20 desafios de recuperação ativa por família: propagação, linguagem natural e relações/eduções, com mini-quadrado SVG, feedback imediato e atalho **`Testar no Quadrado`**).
 - **5 temas ao vivo** (mesma família visual de `10-categorias-do-ser`): `Quadriculado`, `Obsidian Dark`, `Editorial`, `Claro` e `Esboço`.
 - **Responsividade mobile e tablet:** adaptado para celulares (`360px`+) mantendo o quadrado com os 4 eixos explícitos, zero overflow horizontal e modais em formato de folha inferior.
-- **Nitidez nativa 1:1 e zero scroll** em desktop, acessível por teclado (`←` / `→` / `1–4` / `Enter` / `Esc`) e respeitando `prefers-reduced-motion`.
+- **Nitidez nativa 1:1 e rolagem vertical natural** em desktop e mobile (colunas centralizadas `max-width: 1200px`, modo estático `#static=1` para exportação exata `1920×1080`), acessível por teclado (`←` / `→` / `1–4` / `Enter` / `Esc`) e respeitando `prefers-reduced-motion`.
 
 ## Parâmetros de URL úteis
 

@@ -1237,7 +1237,7 @@
         overflows[ly] = {
           shellScrollH: shell.scrollHeight, shellClientH: shell.clientHeight,
           shellScrollW: shell.scrollWidth, shellClientW: shell.clientWidth,
-          ok: (shell.scrollHeight <= shell.clientHeight + 1) && (shell.scrollWidth <= shell.clientWidth + 1)
+          ok: (shell.scrollWidth <= shell.clientWidth + 1)
         };
         if (ly === 'quadrado' || ly === 'estudo') {
           var mount = document.getElementById(ly === 'quadrado' ? 'quadrado-mount' : 'estudo-mount');
