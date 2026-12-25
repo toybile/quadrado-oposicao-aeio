@@ -6,7 +6,7 @@
 <title>Quadrado de Oposição (AEIO) — Lógica</title>
 <script>
   (function () {
-    var themes = ['quadriculado', 'obsidian', 'editorial', 'claro', 'esboco'];
+    var themes = ['quadriculado', 'obsidian', 'editorial', 'claro', 'esboco', 'tratado', 'atelie'];
     var layouts = ['quadrado', 'estudo', 'sintese', 'praticar'];
     var logics = ['tradicional', 'booleano'];
     var anims = ['hover', 'always', 'paused'];
@@ -50,12 +50,6 @@
       <div class="brand-meta">Proposições categóricas · Aristóteles (<em>Da Interpretação</em>, 7) e lógica moderna</div>
     </div>
 
-    <!-- LOGIC REGIME SWITCHER -->
-    <div class="logic-switch" role="tablist" aria-label="Pressuposto existencial">
-      <button class="logic-btn" type="button" role="tab" data-set-logic="tradicional" aria-selected="true" title="Com pressuposto existencial (∃x Sx): todas as relações valem">Tradicional</button>
-      <button class="logic-btn" type="button" role="tab" data-set-logic="booleano" aria-selected="false" title="Sem pressuposto existencial (S pode ser vazio): apenas contraditórias valem incondicionalmente">Booleano</button>
-    </div>
-
     <nav class="controls" aria-label="Controles de visualização">
       <!-- LAYOUT SWITCHER -->
       <div class="seg" role="tablist" aria-label="Trocar layout">
@@ -64,11 +58,6 @@
         <button class="seg-btn" type="button" role="tab" data-set-layout="sintese" aria-selected="false">Síntese</button>
         <button class="seg-btn" type="button" role="tab" data-set-layout="praticar" aria-selected="false">Praticar</button>
       </div>
-
-      <!-- SIMULATE V/F TOGGLE (Quadrado view only) -->
-      <button class="toggle-btn" type="button" id="btn-sim-toggle" aria-pressed="false" title="Mostrar simulador de valores de verdade (V / F / ?)">
-        Simular V/F
-      </button>
 
       <!-- THEME DROPDOWN -->
       <div class="dropdown" data-dropdown="theme">
@@ -94,6 +83,13 @@
           </button>
           <button class="menu-item" type="button" role="menuitemradio" data-set-theme="esboco" aria-checked="false">
             <span class="menu-swatch sw-esb"></span><span>Esboço</span>
+          </button>
+          <div class="menu-sep" role="separator"></div>
+          <button class="menu-item" type="button" role="menuitemradio" data-set-theme="tratado" aria-checked="false">
+            <span class="menu-swatch sw-trat"></span><span>Tratado</span>
+          </button>
+          <button class="menu-item" type="button" role="menuitemradio" data-set-theme="atelie" aria-checked="false">
+            <span class="menu-swatch sw-atel"></span><span>Ateliê</span>
           </button>
         </div>
       </div>
@@ -128,11 +124,17 @@
   <main class="view view-quadrado" id="view-quadrado" aria-label="Quadrado de Oposição">
     <div class="sq-stage" id="quadrado-mount"></div>
 
-    <!-- Optional simulator strip (hidden until "Simular V/F" is clicked) -->
-    <section class="sim-bar" id="quadrado-sim-bar" aria-label="Simulador de valores de verdade" hidden>
-      <div class="sim-label">Supor verdade ou falsidade:</div>
-      <div class="sim-buttons" data-sim-group></div>
-      <div class="sim-summary" id="quadrado-sim-summary">Clique em um valor (ex.: A = V) para propagar o que se deduz logicamente.</div>
+    <!-- Unified Regime + V/F/? Control Dock (Proposta C + A) -->
+    <section class="aeio-control-dock" id="quadrado-sim-bar" aria-label="Regime lógico e simulador de valores de verdade">
+      <div class="dock-pill-bar">
+        <div class="logic-switch" role="tablist" aria-label="Pressuposto existencial">
+          <button class="logic-btn" type="button" role="tab" data-set-logic="tradicional" aria-selected="true" title="Com pressuposto existencial (∃x Sx): todas as relações valem">Tradicional</button>
+          <button class="logic-btn" type="button" role="tab" data-set-logic="booleano" aria-selected="false" title="Sem pressuposto existencial (S pode ser vazio): apenas contraditórias valem incondicionalmente">Booleano</button>
+        </div>
+        <span class="dock-divider" aria-hidden="true"></span>
+        <div class="sim-buttons" data-sim-group></div>
+      </div>
+      <div class="sim-summary" id="quadrado-sim-summary">Clique em qualquer linha para ver a prova ou suponha um valor acima (ex.: A = V).</div>
     </section>
   </main>
 
@@ -142,8 +144,11 @@
   <main class="view view-estudo" id="view-estudo" aria-label="Modo de estudo do Quadrado de Oposição">
     <section class="estudo-left">
       <div class="sq-stage sq-stage-compact" id="estudo-mount"></div>
-      <div class="sim-bar sim-bar-inline" aria-label="Simulador de valores de verdade">
-        <div class="sim-label">Simular V/F:</div>
+      <div class="sim-bar sim-bar-inline" aria-label="Regime lógico e simulador de valores de verdade">
+        <div class="logic-switch" role="tablist" aria-label="Pressuposto existencial">
+          <button class="logic-btn" type="button" role="tab" data-set-logic="tradicional" aria-selected="true" title="Com pressuposto existencial (∃x Sx)">Tradicional</button>
+          <button class="logic-btn" type="button" role="tab" data-set-logic="booleano" aria-selected="false" title="Sem pressuposto existencial (S pode ser ∅)">Booleano</button>
+        </div>
         <div class="sim-buttons" data-sim-group></div>
         <div class="sim-summary" id="estudo-sim-summary">Nenhuma suposição ativa.</div>
       </div>

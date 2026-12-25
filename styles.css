@@ -289,6 +289,116 @@
   --popover-shadow: 0 12px 28px rgba(30, 41, 59, 0.16);
 }
 
+/* ---------- TEMA 6: TRATADO (Proposta A) ---------- */
+[data-theme="tratado"] {
+  --bg: #FAFBF9;
+  --bg-pattern: none;
+  --bg-pattern-size: auto;
+  --bg-left-margin: none;
+
+  --surface: #FFFFFF;
+  --surface-alt: #F3F5F4;
+  --surface-subtle: #EEF2F5;
+  --surface-seg: #EAECEF;
+
+  --ink: #14171A;
+  --ink-soft: #262C34;
+  --muted: #555F6D;
+  --faint: #788392;
+
+  --border: #D5DCE3;
+  --border-soft: #E5E9EE;
+  --border-strong: #14171A;
+  --hover-border: #1B4965;
+  --hover-shadow: 0 8px 22px rgba(27, 73, 101, 0.09);
+  --card-shadow: none;
+
+  --selected-bg: #EEF4F8;
+  --selected-border: #1B4965;
+  --accent: #1B4965;
+  --accent-text: #FAFBF9;
+  --swatch-dot: #1B4965;
+
+  --line-primary: #14171A;
+  --line-diag: #1B4965;
+  --line-secondary: #555F6D;
+  --line-muted: #94A3B8;
+  --line-highlight: #1B4965;
+
+  --venn-fill: #FAFBF9;
+  --venn-stroke: #14171A;
+  --venn-shade: #8AA6BA;
+  --venn-mark: #1B4965;
+
+  --val-v-bg: #EEF4F8;
+  --val-v-fg: #1B4965;
+  --val-v-bd: #8FB2C7;
+  --val-f-bg: #FCF6F1;
+  --val-f-fg: #7A3E1D;
+  --val-f-bd: #C58E69;
+  --val-q-bg: #EEF2F5;
+  --val-q-fg: #555F6D;
+  --val-q-bd: #CBD5E1;
+
+  --backdrop-bg: rgba(20, 23, 26, 0.40);
+  --popover-shadow: 0 18px 42px rgba(20, 23, 26, 0.18);
+}
+
+/* ---------- TEMA 7: ATELIÊ (Proposta C) ---------- */
+[data-theme="atelie"] {
+  --bg: #13151A;
+  --bg-pattern: none;
+  --bg-pattern-size: auto;
+  --bg-left-margin: none;
+
+  --surface: #1B1E25;
+  --surface-alt: #161920;
+  --surface-subtle: #222631;
+  --surface-seg: #1F232C;
+
+  --ink: #ECEAE4;
+  --ink-soft: #CFCBC2;
+  --muted: #9399A6;
+  --faint: #767D8B;
+
+  --border: #2C313D;
+  --border-soft: #232732;
+  --border-strong: #D4A359;
+  --hover-border: #D4A359;
+  --hover-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  --card-shadow: none;
+
+  --selected-bg: rgba(212, 163, 89, 0.13);
+  --selected-border: #D4A359;
+  --accent: #D4A359;
+  --accent-text: #13151A;
+  --swatch-dot: #D4A359;
+
+  --line-primary: #ECEAE4;
+  --line-diag: #D4A359;
+  --line-secondary: #9399A6;
+  --line-muted: #586070;
+  --line-highlight: #D4A359;
+
+  --venn-fill: #1B1E25;
+  --venn-stroke: #ECEAE4;
+  --venn-shade: #807563;
+  --venn-mark: #D4A359;
+
+  --val-v-bg: rgba(212, 163, 89, 0.20);
+  --val-v-fg: #E9C17E;
+  --val-v-bd: rgba(212, 163, 89, 0.50);
+  --val-f-bg: rgba(110, 155, 197, 0.20);
+  --val-f-fg: #9BC0E3;
+  --val-f-bd: rgba(110, 155, 197, 0.48);
+  --val-q-bg: #252A35;
+  --val-q-fg: #9399A6;
+  --val-q-bd: #3A4150;
+
+  --backdrop-bg: rgba(8, 10, 14, 0.72);
+  --popover-shadow: 0 18px 46px rgba(0, 0, 0, 0.62);
+}
+
 /* =====================================================
    BASE RESET & PAGE SHELL
    ===================================================== */
@@ -350,6 +460,7 @@ html:not([data-static="1"]) body {
 
 [data-static="1"] .controls,
 [data-static="1"] .logic-switch,
+[data-static="1"] .aeio-control-dock,
 [data-static="1"] .modal-backdrop,
 [data-static="1"] .footer-right-live {
   display: none !important;
@@ -408,16 +519,12 @@ html:not([data-static="1"]) body {
 }
 
 .brand h1 {
-  font-size: clamp(19px, 1.45vw, 26px);
-  font-weight: 700;
+  font-family: var(--font-serif);
+  font-size: clamp(20px, 1.55vw, 27px);
+  font-weight: 400;
   letter-spacing: -0.02em;
   line-height: 1.08;
   color: var(--ink);
-}
-
-[data-layout="sintese"] .brand h1,
-[data-theme="editorial"] .brand h1 {
-  font-family: var(--font-serif);
 }
 
 .brand-tag {
@@ -596,6 +703,9 @@ html:not([data-static="1"]) body {
 .sw-edit  { background: #F4EFE4; }
 .sw-claro { background: #2563EB; }
 .sw-esb   { background: #FAF6EC; border-color: #1D4ED8; }
+.sw-trat  { background: #FAFBF9; border-color: #1B4965; }
+.sw-atel  { background: #13151A; border-color: #D4A359; }
+.menu-sep { height: 1px; background: var(--border-soft); margin: 4px 6px; }
 
 button:focus-visible,
 [role="button"]:focus-visible {
@@ -712,11 +822,13 @@ button:focus-visible,
 .axis-right .axis-label-block { align-items: flex-start; text-align: left; }
 
 .axis-name {
-  font-size: clamp(11px, 0.8vw, 12.8px);
-  font-weight: 800;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--ink);
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: clamp(13px, 0.92vw, 14.5px);
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  text-transform: none;
+  color: var(--ink-soft);
   white-space: nowrap;
 }
 
@@ -1162,6 +1274,61 @@ button:focus-visible,
 /* =====================================================
    SIMULATOR BAR (V/F propagation)
    ===================================================== */
+/* =====================================================
+   UNIFIED REGIME + V/F/? CONTROL DOCK (Proposta C + A)
+   ===================================================== */
+.aeio-control-dock {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  max-width: 1120px;
+  margin-top: 4px;
+}
+
+.dock-pill-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 6px 14px;
+  flex-wrap: wrap;
+}
+
+[data-theme="tratado"] .dock-pill-bar {
+  border-radius: 6px;
+}
+
+.dock-pill-bar .logic-switch {
+  border-radius: 999px;
+  border-color: var(--border-soft);
+}
+[data-theme="tratado"] .dock-pill-bar .logic-switch { border-radius: 4px; }
+.dock-pill-bar .logic-btn { border-radius: 999px; padding: 4px 12px; }
+[data-theme="tratado"] .dock-pill-bar .logic-btn { border-radius: 3px; }
+
+.dock-divider {
+  width: 1px;
+  height: 20px;
+  background: var(--border-soft);
+  flex-shrink: 0;
+}
+
+.aeio-control-dock .sim-summary {
+  margin-left: 0;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 13.8px;
+  color: var(--accent);
+  text-align: center;
+  white-space: normal;
+}
+
 .sim-bar {
   flex: 0 0 auto;
   width: 100%;
@@ -1170,11 +1337,11 @@ button:focus-visible,
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 10px;
-  padding: 10px 16px;
+  padding: 10px 14px;
   display: flex;
   align-items: center;
   gap: 10px;
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
   box-shadow: var(--card-shadow);
 }
 
@@ -1239,7 +1406,7 @@ button:focus-visible,
    VIEW 2: ESTUDO (Split Master-Detail com quadrado sticky)
    ===================================================== */
 .view-estudo {
-  grid-template-columns: minmax(0, 1.28fr) minmax(380px, 1fr);
+  grid-template-columns: minmax(0, 1.38fr) minmax(350px, 0.92fr);
   gap: 24px;
   align-items: start;
 }
@@ -1260,58 +1427,91 @@ button:focus-visible,
 
 .sq-stage-compact .sq-frame {
   min-height: 0;
-  grid-template-columns: clamp(92px, 7.6vw, 118px) minmax(0, 1fr) clamp(92px, 7.6vw, 118px);
+  grid-template-columns: clamp(72px, 5.8vw, 88px) minmax(0, 1fr) clamp(72px, 5.8vw, 88px);
 }
 
 .sq-stage-compact .sq-grid {
-  grid-template-columns: minmax(140px, 1fr) minmax(136px, 1.1fr) minmax(140px, 1fr);
-  grid-template-rows: minmax(150px, auto) minmax(112px, auto) minmax(150px, auto);
+  grid-template-columns: minmax(156px, 1.08fr) minmax(112px, 0.86fr) minmax(156px, 1.08fr);
+  grid-template-rows: minmax(154px, auto) minmax(110px, auto) minmax(154px, auto);
+}
+
+.sq-stage-compact .prop-card {
+  padding: 11px 12px;
+  gap: 6px;
+}
+
+.sq-stage-compact .prop-head {
+  align-items: flex-start;
+  gap: 4px;
+}
+
+.sq-stage-compact .prop-id-group {
+  align-items: flex-start;
+  gap: 6px;
+  flex: 1 1 auto;
+}
+
+.sq-stage-compact .prop-letter {
+  font-size: 19px;
+}
+
+.sq-stage-compact .prop-form {
+  font-size: 11.4px;
+  line-height: 1.16;
+  white-space: normal;
 }
 
 .sq-stage-compact .prop-venn {
-  height: 84px;
+  height: 82px;
+}
+
+.sq-stage-compact .prop-ex {
+  font-size: 10.6px;
 }
 
 .sq-stage-compact .axis-sub { display: none; }
-.sq-stage-compact .rel-pill-diag { padding: 2px 7px; font-size: clamp(9.5px, 0.64vw, 10.6px); }
+.sq-stage-compact .diag-prefix { display: none; }
+.sq-stage-compact .rel-pill-diag { padding: 2px 8px; font-size: 10.6px; }
 
-/* Inspector */
+/* Inspector (estilo margem editorial A08/A09) */
 .inspector {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 12px;
+  background: transparent;
+  border: 0;
+  border-left: 1.5px solid var(--accent);
+  border-radius: 0;
+  padding-left: 10px;
   display: flex;
   flex-direction: column;
   height: auto;
   min-height: 0;
   min-width: 0;
-  box-shadow: var(--card-shadow);
+  box-shadow: none;
   overflow: visible;
 }
 
 .insp-head {
   flex: 0 0 auto;
-  padding: clamp(12px, 1.6vh, 18px) clamp(16px, 1.4vw, 22px) clamp(10px, 1.2vh, 13px);
+  padding: 2px 12px 12px;
   border-bottom: 1px solid var(--border-soft);
 }
 
 .insp-kicker {
-  font-family: var(--font-mono);
-  font-size: 10.5px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  color: var(--faint);
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 13px;
+  font-weight: 400;
+  letter-spacing: 0;
+  color: var(--accent);
 }
 
 .insp-head h2 {
-  font-size: clamp(19px, 1.4vw, 23px);
-  font-weight: 700;
+  font-family: var(--font-serif);
+  font-size: clamp(22px, 1.8vw, 27px);
+  font-weight: 400;
   letter-spacing: -0.02em;
   color: var(--ink);
   margin-top: 2px;
 }
-
-[data-theme="editorial"] .insp-head h2 { font-family: var(--font-serif); }
 
 .insp-sub {
   font-size: 12.5px;
@@ -1323,9 +1523,9 @@ button:focus-visible,
   flex: 0 0 auto;
   display: flex;
   border-bottom: 1px solid var(--border-soft);
-  padding: 0 clamp(12px, 1.2vw, 18px);
+  padding: 0 12px;
   gap: 6px;
-  background: var(--surface-alt);
+  background: transparent;
 }
 
 .insp-tab {
@@ -1361,9 +1561,9 @@ button:focus-visible,
 
 .insp-foot {
   flex: 0 0 auto;
-  padding: 9px clamp(16px, 1.4vw, 22px);
+  padding: 10px 12px 2px;
   border-top: 1px solid var(--border-soft);
-  background: var(--surface-alt);
+  background: transparent;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -1387,12 +1587,12 @@ button:focus-visible,
 
 /* Rich detail blocks (shared between Inspector and Modal) */
 .detail-label {
-  font-family: var(--font-mono);
-  font-size: 10px;
+  font-family: var(--font-sans);
+  font-size: 11.5px;
   font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--faint);
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--muted);
   margin-bottom: 4px;
 }
 
@@ -1534,7 +1734,7 @@ button:focus-visible,
 .syn-grid-4 {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 16px;
+  gap: 24px;
   height: auto;
   min-height: 0;
 }
@@ -1542,7 +1742,7 @@ button:focus-visible,
 .syn-grid-3 {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: clamp(12px, 1.4vw, 24px);
+  gap: 28px;
 }
 
 .syn-cell {
@@ -2023,6 +2223,16 @@ button:focus-visible,
   }
 
   /* Simulator Bar */
+  html:not([data-static="1"]) .dock-pill-bar {
+    border-radius: 14px;
+    padding: 8px 10px;
+    gap: 8px;
+  }
+  html:not([data-static="1"]) .dock-divider { display: none; }
+  html:not([data-static="1"]) .aeio-control-dock .sim-summary {
+    font-size: 12.2px;
+    padding: 0 6px;
+  }
   html:not([data-static="1"]) .sim-bar {
     flex-wrap: wrap;
     padding: 8px 10px;
@@ -2227,7 +2437,7 @@ html[data-layout="praticar"] #btn-sim-toggle {
 }
 
 .aq-kicker { font-size: 11.5px; font-weight: 700; color: var(--muted); }
-.aq-prompt { font-size: 17.5px; font-weight: 700; line-height: 1.38; color: var(--ink); }
+.aq-prompt { font-family: var(--font-serif); font-size: 20px; font-weight: 400; line-height: 1.38; color: var(--ink); }
 .aq-opts { display: flex; flex-direction: column; gap: 7px; }
 .aq-opt {
   appearance: none;

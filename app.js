@@ -284,10 +284,12 @@
     obsidian: 'Obsidian Dark',
     editorial: 'Editorial',
     claro: 'Claro',
-    esboco: 'Esboço'
+    esboco: 'Esboço',
+    tratado: 'Tratado',
+    atelie: 'Ateliê'
   };
 
-  var ALLOWED_THEMES = ['quadriculado', 'obsidian', 'editorial', 'claro', 'esboco'];
+  var ALLOWED_THEMES = ['quadriculado', 'obsidian', 'editorial', 'claro', 'esboco', 'tratado', 'atelie'];
   var ALLOWED_LAYOUTS = ['quadrado', 'estudo', 'sintese', 'praticar'];
   var ALLOWED_LOGICS = ['tradicional', 'booleano'];
   var ALLOWED_ANIMS = ['hover', 'always', 'paused'];
@@ -737,17 +739,19 @@
     if (persist) { try { localStorage.setItem('aeio-layout', layout); } catch (e) {} }
   }
 
-  /* Simulator Toggle (Quadrado) */
+  /* Simulator Toggle (dock sempre visível no Quadrado) */
   var btnSimToggle = document.getElementById('btn-sim-toggle');
   var quadSimBar = document.getElementById('quadrado-sim-bar');
   function setSimBarOpen(open) {
-    simPanelOpen = !!open;
-    quadSimBar.hidden = !simPanelOpen;
-    btnSimToggle.setAttribute('aria-pressed', simPanelOpen ? 'true' : 'false');
+    simPanelOpen = btnSimToggle ? !!open : true;
+    if (quadSimBar) quadSimBar.hidden = !simPanelOpen;
+    if (btnSimToggle) btnSimToggle.setAttribute('aria-pressed', simPanelOpen ? 'true' : 'false');
   }
-  btnSimToggle.addEventListener('click', function () {
-    setSimBarOpen(!simPanelOpen);
-  });
+  if (btnSimToggle) {
+    btnSimToggle.addEventListener('click', function () {
+      setSimBarOpen(!simPanelOpen);
+    });
+  }
 
   /* Truth propagation */
   function applySimulation(key) {
@@ -796,9 +800,11 @@
     }
 
     var text = !map
-      ? 'Clique em um valor (ex.: A = V) para propagar o que se deduz.'
-      : (simKey.replace(':', ' = ') + ' → A:' + map.A + ' · E:' + map.E + ' · I:' + map.I + ' · O:' + map.O +
-         (logic === 'booleano' ? ' (Booleano)' : ' (Tradicional)'));
+      ? (logic === 'booleano'
+          ? 'Booleano: sem ∃x Sx, apenas as diagonais (A↔O, E↔I) são incondicionais.'
+          : 'Clique em qualquer linha para ver a prova ou suponha um valor acima (ex.: A = V).')
+      : (simKey.replace(':', ' = ') + ' → A = ' + map.A + ' · E = ' + map.E + ' · I = ' + map.I + ' · O = ' + map.O +
+         (logic === 'booleano' ? ' (Booleano: sem ∃x Sx, só as diagonais são incondicionais)' : ' (Tradicional: ∃x Sx)'));
     document.getElementById('quadrado-sim-summary').textContent = text;
     document.getElementById('estudo-sim-summary').textContent = !map ? 'Nenhuma suposição ativa.' : text;
   }
@@ -833,13 +839,13 @@
     var idx = findItemIndex(item.key);
 
     if (isProp(item)) {
-      inspKicker.textContent = 'PROPOSIÇÃO · ' + item.qty.toUpperCase() + ' ' + item.qual.toUpperCase();
+      inspKicker.textContent = 'Proposição · ' + item.qty + ' ' + item.qual.toLowerCase();
       inspTitle.textContent = item.letter + ' · ' + item.form;
       inspSub.textContent = item.latin + ' · Ex.: ' + item.example;
       inspExtraBtn.textContent = 'Linguagem & Matéria';
       inspBody.innerHTML = renderPropTab(item, activeInspTab, 'insp-' + item.letter);
     } else {
-      inspKicker.textContent = 'RELAÇÃO · ' + item.pair;
+      inspKicker.textContent = 'Relação · ' + item.pair;
       inspTitle.textContent = item.title;
       inspSub.textContent = item.sub;
       inspExtraBtn.textContent = 'Matéria & Resumo';
