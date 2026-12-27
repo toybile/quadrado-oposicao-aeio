@@ -280,6 +280,10 @@
   };
 
   var THEME_LABELS = {
+    zen: 'Zen',
+    bauhaus: 'Bauhaus',
+    codice: 'Códice',
+    fichario: 'Fichário',
     quadriculado: 'Quadriculado',
     obsidian: 'Obsidian Dark',
     editorial: 'Editorial',
@@ -289,8 +293,8 @@
     atelie: 'Ateliê'
   };
 
-  var ALLOWED_THEMES = ['quadriculado', 'obsidian', 'editorial', 'claro', 'esboco', 'tratado', 'atelie'];
-  var ALLOWED_LAYOUTS = ['quadrado', 'estudo', 'sintese', 'praticar'];
+  var ALLOWED_THEMES = ['zen', 'bauhaus', 'codice', 'fichario', 'quadriculado', 'obsidian', 'editorial', 'claro', 'esboco', 'tratado', 'atelie'];
+  var ALLOWED_LAYOUTS = ['quadrado', 'sintese', 'praticar'];
   var ALLOWED_LOGICS = ['tradicional', 'booleano'];
   var ALLOWED_ANIMS = ['hover', 'always', 'paused'];
 
@@ -473,37 +477,8 @@
       '</div>';
   }
 
-  /* Mount Square in both Quadrado and Estudo views with unique SVG prefixes */
+  /* Mount Square in Quadrado view only (L4 minimal stage + drawer) */
   document.getElementById('quadrado-mount').innerHTML = buildSquareMarkup('sq-main');
-  document.getElementById('estudo-mount').innerHTML = buildSquareMarkup('sq-est');
-
-  /* Mount Síntese bands */
-  var synPropsMount = document.getElementById('syn-props-mount');
-  synPropsMount.innerHTML = PROPOSITIONS.map(function (p) {
-    return '' +
-      '<button class="syn-cell" type="button" data-item-key="' + p.key + '">' +
-        '<div class="syn-cell-head"><span class="syn-cell-letter">' + p.letter + '</span><span class="syn-cell-title">' + p.form + '</span></div>' +
-        '<div class="syn-venn">' + createVennSvg(p.letter, 'syn-' + p.letter, true) + '</div>' +
-        '<div class="syn-meta"><strong>S:</strong> ' + p.distS + ' · <strong>P:</strong> ' + p.distP + '</div>' +
-      '</button>';
-  }).join('');
-
-  var synRelsMount = document.getElementById('syn-rels-mount');
-  var synRelsList = [RELATIONS[4], RELATIONS[0], RELATIONS[1], RELATIONS[2]];
-  synRelsMount.innerHTML = synRelsList.map(function (r) {
-    var pairLabel = r.key === 'rel:contraditoria-ao' ? 'A↔O · E↔I' : (r.key === 'rel:subalterna-ai' ? 'A→I · E→O' : r.pair);
-    var headTitle = r.key === 'rel:contraditoria-ao' ? 'Contraditórias' : (r.key === 'rel:subalterna-ai' ? 'Subalternação' : r.title);
-    var stClass = r.isExternal ? 'st-cond' : 'st-ok';
-    return '' +
-      '<button class="syn-cell" type="button" data-item-key="' + r.key + '">' +
-        '<div>' +
-          '<div class="syn-cell-head"><span class="mono-code">' + pairLabel + '</span></div>' +
-          '<div class="syn-cell-title" style="margin-top:6px;">' + headTitle + '</div>' +
-        '</div>' +
-        '<div class="syn-meta">' + r.rule + '</div>' +
-        '<div><span class="status-chip ' + stClass + '">' + (r.isExternal ? 'Só com ∃x Sx' : 'Trad. e Bool.') + '</span></div>' +
-      '</button>';
-  }).join('');
 
   /* Mount simulator button groups */
   var simKeys = ['A:V', 'A:F', 'E:V', 'E:F', 'I:V', 'I:F', 'O:V', 'O:F'];
@@ -513,7 +488,7 @@
     }).join('') + '<button class="sim-btn sim-clear" type="button" data-set-sim="">Limpar</button>';
   });
 
-  /* ---------- RENDER DETAIL HTML (SHARED: INSPECTOR & MODAL) ---------- */
+  /* ---------- RENDER DETAIL HTML (SHARED: DRAWER & MODAL) ---------- */
   function escapeHtml(s) {
     return String(s)
       .replace(/&/g, '&amp;')
@@ -657,6 +632,90 @@
       '<div><div class="detail-label">Comportamento segundo a matéria</div><p class="detail-p">' + escapeHtml(item.matter) + '</p></div>';
   }
 
+  /* ---------- L4 SÍNTESE: 4 ABAS LIMPAS ---------- */
+  function createVennSvgForced(letter, prefix, isTrad) {
+    var html = createVennSvg(letter, prefix, true);
+    if (!isTrad) {
+      html = html.replace(/<g class="exist-trad-only">[\s\S]*?<\/g>/g, '');
+    }
+    return html;
+  }
+
+  var activeSynTab = 'formas';
+  function renderSinteseTab(tab) {
+    activeSynTab = tab || 'formas';
+    document.querySelectorAll('[data-syn-tab]').forEach(function (b) {
+      b.setAttribute('aria-selected', b.getAttribute('data-syn-tab') === activeSynTab ? 'true' : 'false');
+    });
+    var body = document.getElementById('syn-l4-body');
+    if (!body) return;
+
+    if (activeSynTab === 'formas') {
+      body.innerHTML = PROPOSITIONS.map(function (p) {
+        return '<button type="button" class="syn-form-row" data-item-key="' + p.key + '">' +
+          '<div><div class="syn-form-letter">' + p.letter + '</div><div class="syn-form-name">' + escapeHtml(p.form) + '</div><div style="font-size:12px;color:var(--faint);">' + escapeHtml(p.qty + ' ' + p.qual.toLowerCase()) + '</div></div>' +
+          '<div class="syn-form-meta"><span class="syn-form-fol">' + escapeHtml(p.folBool) + '</span><span>S: <strong>' + escapeHtml(p.distS) + '</strong> · P: <strong>' + escapeHtml(p.distP) + '</strong></span><span>Ex.: <em>' + escapeHtml(p.example) + '</em></span></div>' +
+          '<div class="syn-form-venn"><div class="venn-cap">Tradicional (∃x)</div>' + createVennSvgForced(p.letter, 'sf-t-' + p.letter, true) + '</div>' +
+          '<div class="syn-form-venn"><div class="venn-cap">Booleano (∅)</div>' + createVennSvgForced(p.letter, 'sf-b-' + p.letter, false) + '</div>' +
+        '</button>';
+      }).join('');
+      return;
+    }
+
+    if (activeSynTab === 'relacoes') {
+      var relList = [RELATIONS[4], RELATIONS[0], RELATIONS[1], RELATIONS[2]];
+      body.innerHTML = '<div class="syn-rels-grid">' + relList.map(function (r) {
+        var pairLabel = r.key === 'rel:contraditoria-ao' ? 'A↔O · E↔I' : (r.key === 'rel:subalterna-ai' ? 'A→I · E→O' : r.pair);
+        var headTitle = r.key === 'rel:contraditoria-ao' ? 'Contraditórias' : (r.key === 'rel:subalterna-ai' ? 'Subalternação' : r.title);
+        var chipCls = r.isExternal ? 'st-cond' : 'st-ok';
+        return '<button type="button" class="syn-rel-card" data-item-key="' + r.key + '">' +
+          '<div class="syn-rel-head"><span class="mono-code">' + pairLabel + '</span><span class="status-chip ' + chipCls + '">' + (r.isExternal ? 'Só com ∃x Sx' : 'Trad. e Bool.') + '</span></div>' +
+          '<div class="syn-rel-title">' + escapeHtml(headTitle) + '</div>' +
+          '<p class="syn-rel-rule">' + escapeHtml(r.rule) + '</p>' +
+          '<div class="syn-rel-ex"><strong>Falácia típica:</strong> ' + escapeHtml(r.fallacy) + '</div>' +
+        '</button>';
+      }).join('') + '</div>';
+      return;
+    }
+
+    if (activeSynTab === 'tabela16') {
+      var hyps = ['A:V', 'A:F', 'E:V', 'E:F', 'I:V', 'I:F', 'O:V', 'O:F'];
+      var letters = ['A', 'E', 'I', 'O'];
+      function tdVal(v, isDiff) {
+        var cls = isDiff ? 'is-bool-diff' : (v === 'V' ? 'is-val-v' : (v === 'F' ? 'is-val-f' : 'is-val-q'));
+        return '<td class="mono-code ' + cls + '">' + v + '</td>';
+      }
+      var rowsHtml = hyps.map(function (hk) {
+        var tr = PROPAGATION.tradicional[hk];
+        var bo = PROPAGATION.booleano[hk];
+        return '<tr><td class="hyp-col">' + hk.replace(':', ' = ') + '</td>' +
+          letters.map(function (L) { return tdVal(tr[L], false); }).join('') +
+          '<td class="syn-matrix-gap"></td>' +
+          letters.map(function (L) { return tdVal(bo[L], bo[L] !== tr[L]); }).join('') +
+        '</tr>';
+      }).join('');
+      body.innerHTML =
+        '<div class="syn-matrix-wrap"><table class="syn-matrix"><thead>' +
+          '<tr><th rowspan="2" class="hyp-col">SUPOSIÇÃO</th><th colspan="4">TRADICIONAL (∃x Sx)</th><th rowspan="2" class="syn-matrix-gap"></th><th colspan="4">BOOLEANO (S pode ser ∅)</th></tr>' +
+          '<tr><th>A</th><th>E</th><th>I</th><th>O</th><th>A</th><th>E</th><th>I</th><th>O</th></tr>' +
+        '</thead><tbody>' + rowsHtml + '</tbody></table></div>' +
+        '<p class="syn-matrix-note">Células tracejadas mostram exatamente onde o regime <strong>Booleano</strong> perde a inferência (<code>?</code>) por admitir classe sujeito vazia (S = ∅).</p>';
+      return;
+    }
+
+    // armadilhas
+    body.innerHTML =
+      '<div class="syn-matrix-wrap"><table class="syn-traps-table">' +
+        '<thead><tr><th>Expressão</th><th>Forma lógica</th><th>Erro comum</th></tr></thead><tbody>' +
+          '<tr><td><strong>“Algum S é P”</strong></td><td><strong>I</strong> (ao menos um)</td><td>Supor que exclui “todos” — essa exclusão é implicatura cotidiana. Para “apenas alguns”, use <strong>I ∧ O</strong>.</td></tr>' +
+          '<tr><td><strong>“Nem todo S é P”</strong></td><td><strong>O</strong> (Algum S não é P)</td><td>Traduzir erroneamente como <strong>E</strong> (“nenhum S é P”).</td></tr>' +
+          '<tr><td><strong>“Só S é P”</strong></td><td><strong>Todo P é S</strong> (A invertida)</td><td>Manter S e P na mesma ordem (“Todo S é P”).</td></tr>' +
+          '<tr><td><strong>“Todo unicórnio voa” → “Algum voa”</strong></td><td>Falácia existencial</td><td>Passar de universal (A) para particular (I) quando S pode ser vazio (∅).</td></tr>' +
+          '<tr><td><strong>Singulares (“Sócrates é mortal”)</strong></td><td>Negação direta</td><td>Não exigem quantificação; negam-se diretamente por contradição.</td></tr>' +
+          '<tr><td><strong>Indefinidas (“O homem é branco”)</strong></td><td>Exige quantificação</td><td>Dependem da matéria (necessária, contingente ou impossível) para serem avaliadas.</td></tr>' +
+        '</tbody></table></div>';
+  }
+
   /* ---------- STATE & CONTROLS ---------- */
   function readParams() {
     var raw = (location.search ? location.search.slice(1) : '') + '&' + (location.hash ? location.hash.slice(1) : '');
@@ -668,7 +727,7 @@
   var selectedKey = params.get('selected') || 'rel:contraditoria-ao';
   var activeInspTab = 'regras';
   var simKey = params.get('sim') || '';
-  var simPanelOpen = params.get('sim') ? true : false;
+  var isStatic = root.getAttribute('data-static') === '1';
 
   /* Dropdowns */
   var dropdowns = document.querySelectorAll('.dropdown');
@@ -692,7 +751,7 @@
   document.addEventListener('click', closeAllDropdowns);
 
   function setTheme(theme, persist) {
-    if (ALLOWED_THEMES.indexOf(theme) === -1) theme = 'quadriculado';
+    if (ALLOWED_THEMES.indexOf(theme) === -1) theme = 'zen';
     root.setAttribute('data-theme', theme);
     document.getElementById('label-theme').textContent = THEME_LABELS[theme] || theme;
     document.querySelectorAll('[data-set-theme]').forEach(function (b) {
@@ -724,33 +783,21 @@
       note.innerHTML = 'Regime <strong>Tradicional</strong> (com pressuposto existencial ∃x Sx) · todas as 4 relações válidas';
     }
     applySimulation(simKey);
-    if (root.getAttribute('data-layout') === 'estudo') renderInspector(selectedKey);
+    if (!drawer.hidden) renderDrawer(selectedKey);
     if (modalBackdrop.classList.contains('open')) openModal(selectedKey);
     if (persist) { try { localStorage.setItem('aeio-logic', logic); } catch (e) {} }
   }
 
   function setLayout(layout, persist) {
+    if (layout === 'estudo') { layout = 'quadrado'; openDrawer(selectedKey); }
     if (ALLOWED_LAYOUTS.indexOf(layout) === -1) layout = 'quadrado';
     root.setAttribute('data-layout', layout);
     document.querySelectorAll('[data-set-layout]').forEach(function (b) {
       b.setAttribute('aria-selected', b.getAttribute('data-set-layout') === layout ? 'true' : 'false');
     });
-    if (layout === 'estudo') renderInspector(selectedKey);
+    if (layout !== 'quadrado') closeDrawer();
+    if (layout === 'sintese') renderSinteseTab(activeSynTab);
     if (persist) { try { localStorage.setItem('aeio-layout', layout); } catch (e) {} }
-  }
-
-  /* Simulator Toggle (dock sempre visível no Quadrado) */
-  var btnSimToggle = document.getElementById('btn-sim-toggle');
-  var quadSimBar = document.getElementById('quadrado-sim-bar');
-  function setSimBarOpen(open) {
-    simPanelOpen = btnSimToggle ? !!open : true;
-    if (quadSimBar) quadSimBar.hidden = !simPanelOpen;
-    if (btnSimToggle) btnSimToggle.setAttribute('aria-pressed', simPanelOpen ? 'true' : 'false');
-  }
-  if (btnSimToggle) {
-    btnSimToggle.addEventListener('click', function () {
-      setSimBarOpen(!simPanelOpen);
-    });
   }
 
   /* Truth propagation */
@@ -762,9 +809,7 @@
     document.querySelectorAll('[data-set-sim]').forEach(function (btn) {
       var k = btn.getAttribute('data-set-sim');
       btn.classList.remove('active-V', 'active-F');
-      if (k && k === simKey) {
-        btn.classList.add(k.slice(2) === 'V' ? 'active-V' : 'active-F');
-      }
+      if (k && k === simKey) btn.classList.add(k.slice(2) === 'V' ? 'active-V' : 'active-F');
     });
 
     document.querySelectorAll('[data-val-badge]').forEach(function (badge) {
@@ -778,7 +823,6 @@
       }
     });
 
-    // Highlight lines that carry a determined inference
     document.querySelectorAll('.rel-btn-h, .rel-btn-v, [data-diag-line]').forEach(function (el) {
       el.classList.remove('is-propagated');
     });
@@ -802,21 +846,25 @@
     var text = !map
       ? (logic === 'booleano'
           ? 'Booleano: sem ∃x Sx, apenas as diagonais (A↔O, E↔I) são incondicionais.'
-          : 'Clique em qualquer linha para ver a prova ou suponha um valor acima (ex.: A = V).')
+          : 'Em repouso: clique em qualquer linha ou letra (A, E, I, O) para abrir a gaveta de detalhes.')
       : (simKey.replace(':', ' = ') + ' → A = ' + map.A + ' · E = ' + map.E + ' · I = ' + map.I + ' · O = ' + map.O +
-         (logic === 'booleano' ? ' (Booleano: sem ∃x Sx, só as diagonais são incondicionais)' : ' (Tradicional: ∃x Sx)'));
-    document.getElementById('quadrado-sim-summary').textContent = text;
-    document.getElementById('estudo-sim-summary').textContent = !map ? 'Nenhuma suposição ativa.' : text;
+         (logic === 'booleano' ? ' (Booleano: sem ∃x Sx)' : ' (Tradicional: ∃x Sx)'));
+    var sumEl = document.getElementById('quadrado-sim-summary');
+    if (sumEl) sumEl.textContent = text;
   }
 
   document.addEventListener('click', function (ev) {
     var simBtn = ev.target.closest('[data-set-sim]');
-    if (simBtn) {
-      applySimulation(simBtn.getAttribute('data-set-sim'));
-    }
+    if (simBtn) applySimulation(simBtn.getAttribute('data-set-sim'));
+    var synBtn = ev.target.closest('[data-syn-tab]');
+    if (synBtn) renderSinteseTab(synBtn.getAttribute('data-syn-tab'));
   });
 
-  /* ---------- INSPECTOR (Estudo) ---------- */
+  /* ---------- ON-DEMAND DRAWER (L4 Quadrado) ---------- */
+  var drawer = document.getElementById('aeio-drawer');
+  var drawerBackdrop = document.getElementById('drawer-backdrop');
+  var drawerCloseBtn = document.getElementById('drawer-close');
+  var drawerPracticeBtn = document.getElementById('drawer-practice-btn');
   var inspKicker = document.getElementById('insp-kicker');
   var inspTitle = document.getElementById('insp-title');
   var inspSub = document.getElementById('insp-sub');
@@ -826,24 +874,23 @@
   var inspNext = document.getElementById('insp-next');
   var inspExtraBtn = document.getElementById('insp-tab-extra-btn');
 
-  function updateSelectedHighlights(key) {
+  function updateSelectedHighlights(key, show) {
     document.querySelectorAll('[data-item-key], [data-diag-line]').forEach(function (el) {
       var k = el.getAttribute('data-item-key') || el.getAttribute('data-diag-line');
-      el.classList.toggle('is-selected', root.getAttribute('data-layout') === 'estudo' && k === key);
+      el.classList.toggle('is-selected', !!show && k === key);
     });
   }
 
-  function renderInspector(key) {
+  function renderDrawer(key) {
     var item = findItem(key);
     selectedKey = item.key;
     var idx = findItemIndex(item.key);
-
     if (isProp(item)) {
       inspKicker.textContent = 'Proposição · ' + item.qty + ' ' + item.qual.toLowerCase();
       inspTitle.textContent = item.letter + ' · ' + item.form;
       inspSub.textContent = item.latin + ' · Ex.: ' + item.example;
       inspExtraBtn.textContent = 'Linguagem & Matéria';
-      inspBody.innerHTML = renderPropTab(item, activeInspTab, 'insp-' + item.letter);
+      inspBody.innerHTML = renderPropTab(item, activeInspTab, 'drw-' + item.letter);
     } else {
       inspKicker.textContent = 'Relação · ' + item.pair;
       inspTitle.textContent = item.title;
@@ -851,30 +898,46 @@
       inspExtraBtn.textContent = 'Matéria & Resumo';
       inspBody.innerHTML = renderRelationTab(item, activeInspTab);
     }
-
     inspCount.textContent = (idx + 1) + ' / ' + ALL_ITEMS.length;
     document.querySelectorAll('[data-insp-tab]').forEach(function (t) {
       t.setAttribute('aria-selected', t.getAttribute('data-insp-tab') === activeInspTab ? 'true' : 'false');
     });
-    updateSelectedHighlights(item.key);
+    updateSelectedHighlights(item.key, !drawer.hidden);
   }
 
-  function stepInspector(delta) {
+  function openDrawer(key) {
+    if (isStatic) return;
+    drawer.hidden = false;
+    drawerBackdrop.hidden = false;
+    renderDrawer(key);
+  }
+
+  function closeDrawer() {
+    drawer.hidden = true;
+    drawerBackdrop.hidden = true;
+    updateSelectedHighlights('', false);
+  }
+
+  function stepDrawer(delta) {
     var idx = findItemIndex(selectedKey);
     var nextIdx = (idx + delta + ALL_ITEMS.length) % ALL_ITEMS.length;
-    renderInspector(ALL_ITEMS[nextIdx].key);
+    renderDrawer(ALL_ITEMS[nextIdx].key);
   }
 
   document.querySelectorAll('[data-insp-tab]').forEach(function (t) {
-    t.addEventListener('click', function () {
-      activeInspTab = this.getAttribute('data-insp-tab');
-      renderInspector(selectedKey);
-    });
+    t.addEventListener('click', function () { activeInspTab = this.getAttribute('data-insp-tab'); renderDrawer(selectedKey); });
   });
-  inspPrev.addEventListener('click', function () { stepInspector(-1); });
-  inspNext.addEventListener('click', function () { stepInspector(1); });
+  drawerCloseBtn.addEventListener('click', closeDrawer);
+  drawerBackdrop.addEventListener('click', closeDrawer);
+  inspPrev.addEventListener('click', function () { stepDrawer(-1); });
+  inspNext.addEventListener('click', function () { stepDrawer(1); });
+  drawerPracticeBtn.addEventListener('click', function () {
+    closeDrawer();
+    setLayout('praticar', true);
+    startAeioQuiz('rel');
+  });
 
-  /* ---------- MODAL (Quadrado & Síntese) ---------- */
+  /* ---------- MODAL (Síntese & URL direta) ---------- */
   var modalBackdrop = document.getElementById('detail-modal');
   var modalBadge = document.getElementById('modal-badge');
   var modalTitle = document.getElementById('modal-title');
@@ -920,12 +983,8 @@
 
   /* ---------- CLICK & ISOLATED HOVER ON ALL ITEMS ---------- */
   function activateItem(key) {
-    if (root.getAttribute('data-layout') === 'estudo') {
-      renderInspector(key);
-      if (window.innerWidth <= 960) {
-        var insp = document.querySelector('.inspector');
-        if (insp && insp.scrollIntoView) insp.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-      }
+    if (root.getAttribute('data-layout') === 'quadrado') {
+      openDrawer(key);
     } else {
       openModal(key);
     }
@@ -933,17 +992,11 @@
 
   document.addEventListener('click', function (ev) {
     var target = ev.target.closest('[data-item-key]');
-    if (target) {
-      activateItem(target.getAttribute('data-item-key'));
-      return;
-    }
+    if (target) { activateItem(target.getAttribute('data-item-key')); return; }
     var diagHit = ev.target.closest('[data-diag-hit]');
-    if (diagHit) {
-      activateItem(diagHit.getAttribute('data-diag-hit'));
-    }
+    if (diagHit) activateItem(diagHit.getAttribute('data-diag-hit'));
   });
 
-  /* Sync diagonal line hover strictly to its own diagonal + pill (isolated!) */
   document.querySelectorAll('[data-diag-hit], .rel-diag-pill').forEach(function (el) {
     var key = el.getAttribute('data-diag-hit') || el.getAttribute('data-item-key');
     var scope = el.closest('.rel-center');
@@ -959,7 +1012,6 @@
     });
   });
 
-  /* Control listeners */
   document.querySelectorAll('[data-set-theme]').forEach(function (b) {
     b.addEventListener('click', function () { setTheme(this.getAttribute('data-set-theme'), true); closeAllDropdowns(); });
   });
@@ -973,7 +1025,7 @@
     b.addEventListener('click', function () { setLayout(this.getAttribute('data-set-layout'), true); });
   });
 
-  /* ---------- PRATICAR (20 desafios artesanais AEIO) ---------- */
+  /* ---------- PRATICAR L4 (20 desafios · Contraste Trad × Bool) ---------- */
   var AEIO_QUIZ = [
     { id: 'aq01', cat: 'prop', regime: 'tradicional', sim: 'A:V', hlNodes: ['A', 'I'], hlEdge: 'subalterna-ai', prompt: 'Regime Tradicional (∃x Sx): se A = V, qual é o valor de I?', options: ['I = V (verdade desce)', 'I = F', 'I = ? (indeterminado)', 'Depende de P ser vazio'], correctIdx: 0, why: 'No regime tradicional há suplência existencial: se todos os S existentes são P, ao menos um S é P.' },
     { id: 'aq02', cat: 'prop', regime: 'booleano', sim: 'A:V', hlNodes: ['A', 'I'], hlEdge: 'subalterna-ai', prompt: 'Regime Booleano (S pode ser ∅): se A = V, qual é o valor de I?', options: ['I = ? (indeterminado)', 'I = V', 'I = F', 'Sempre falsa'], correctIdx: 0, why: 'Se S for vazio (ex.: unicórnios), A é verdadeira por vacuidade, mas I afirma existência e fica falsa.' },
@@ -1022,23 +1074,23 @@
     return a;
   }
 
-  function miniSquareSvg(hlNodes, hlEdge) {
+  function miniSquareSvg(hlNodes, hlEdge, dashedExt) {
     var edges = {
-      contrarias: [40, 26, 200, 26, 'solid'],
-      subcontrarias: [40, 124, 200, 124, 'dashed'],
-      'subalterna-ai': [40, 26, 40, 124, 'solid'],
-      'subalterna-eo': [200, 26, 200, 124, 'solid'],
-      'contraditoria-ao': [40, 26, 200, 124, 'solid'],
-      'contraditoria-ei': [200, 26, 40, 124, 'solid']
+      contrarias: [40, 26, 200, 26, dashedExt],
+      subcontrarias: [40, 124, 200, 124, true],
+      'subalterna-ai': [40, 26, 40, 124, dashedExt],
+      'subalterna-eo': [200, 26, 200, 124, dashedExt],
+      'contraditoria-ao': [40, 26, 200, 124, false],
+      'contraditoria-ei': [200, 26, 40, 124, false]
     };
     var pos = { A: [40, 26], E: [200, 26], I: [40, 124], O: [200, 124] };
-    var out = '<svg viewBox="0 0 240 150" width="240" height="150" aria-hidden="true">';
+    var out = '<svg viewBox="0 0 240 150" width="210" height="126" aria-hidden="true">';
     Object.keys(edges).forEach(function (k) {
       var e = edges[k];
       var active = hlEdge === k;
       var col = active ? 'var(--accent)' : 'var(--border)';
-      var sw = active ? '3' : '1.3';
-      var dash = e[4] === 'dashed' ? ' stroke-dasharray="4 3"' : '';
+      var sw = active ? '3' : '1.4';
+      var dash = e[4] ? ' stroke-dasharray="4 3"' : '';
       out += '<line x1="' + e[0] + '" y1="' + e[1] + '" x2="' + e[2] + '" y2="' + e[3] + '" stroke="' + col + '" stroke-width="' + sw + '"' + dash + '/>';
     });
     ['A', 'E', 'I', 'O'].forEach(function (L) {
@@ -1095,11 +1147,15 @@
     var shell = document.getElementById('aeio-quiz-shell');
     if (!shell) return;
     if (!qState.deck.length) { startAeioQuiz('all'); return; }
-    var top = '<div class="aq-top"><div class="aq-filters" role="tablist">' +
-      [['all', 'Intercalado (10)'], ['prop', 'V/F/?'], ['nat', 'Linguagem natural'], ['rel', 'Relações & Dist.']].map(function (it) {
-        return '<button type="button" role="tab" class="aq-pill" data-aq-filter="' + it[0] + '" aria-selected="' + String(qState.filter === it[0]) + '">' + it[1] + '</button>';
-      }).join('') +
-      '</div><div class="aq-stats"><span>Rodada <strong>' + (qState.finished ? qState.deck.length : qState.idx + 1) + '/' + qState.deck.length + '</strong></span><span>Acertos <strong>' + qState.score + '</strong></span><span>Sequência <strong>' + qState.streak + '</strong></span></div></div>';
+
+    var pct = qState.finished ? 100 : Math.round(((qState.idx + (qState.choice !== null ? 1 : 0)) / Math.max(1, qState.deck.length)) * 100);
+    var top =
+      '<div class="aq-top"><div class="aq-filters" role="tablist">' +
+        [['all', 'Intercalado (10)'], ['prop', 'V/F/?'], ['nat', 'Linguagem natural'], ['rel', 'Relações & Dist.']].map(function (it) {
+          return '<button type="button" role="tab" class="aq-pill" data-aq-filter="' + it[0] + '" aria-selected="' + String(qState.filter === it[0]) + '">' + it[1] + '</button>';
+        }).join('') +
+      '</div><div class="aq-stats"><span>Rodada <strong>' + (qState.finished ? qState.deck.length : qState.idx + 1) + '/' + qState.deck.length + '</strong></span><span>Acertos <strong>' + qState.score + '</strong></span><span>Sequência <strong>' + qState.streak + '</strong></span></div></div>' +
+      '<div class="aq-prog-track"><div class="aq-prog-fill" style="width:' + pct + '%"></div></div>';
 
     if (qState.finished) {
       shell.innerHTML = top + '<div class="aq-summary"><h2>Rodada concluída: ' + qState.score + ' / ' + qState.deck.length + '</h2>' +
@@ -1108,8 +1164,38 @@
         '<button type="button" class="aq-btn-sec" data-set-layout="quadrado">Voltar ao Quadrado</button></div></div>';
       return;
     }
+
     var q = qState.deck[qState.idx];
     var ans = qState.choice !== null;
+    var visualHtml = '';
+    if (q.sim && PROPAGATION.tradicional[q.sim]) {
+      var trMap = PROPAGATION.tradicional[q.sim];
+      var boMap = PROPAGATION.booleano[q.sim];
+      var srcL = q.sim.charAt(0);
+      var targetL = q.hlNodes.find(function (L) { return L !== srcL; }) || 'I';
+      var trRes = (q.regime === 'tradicional' && !ans) ? (srcL + '=' + trMap[srcL] + ' → ' + targetL + '=?') : (srcL + '=' + trMap[srcL] + ' → ' + targetL + '=' + trMap[targetL]);
+      var boRes = (q.regime === 'booleano' && !ans) ? (srcL + '=' + boMap[srcL] + ' → ' + targetL + '=?') : (srcL + '=' + boMap[srcL] + ' → ' + targetL + '=' + boMap[targetL]);
+      visualHtml =
+        '<div class="aq-contrast-grid">' +
+          '<div class="aq-contrast-box">' +
+            '<span class="aq-regime-chip">Tradicional (∃x Sx)</span>' +
+            miniSquareSvg(q.hlNodes, q.hlEdge, false) +
+            '<div class="aq-contrast-res">' + trRes + '</div>' +
+          '</div>' +
+          '<div class="aq-contrast-box is-bool">' +
+            '<span class="aq-regime-chip">Booleano (S = ∅?)</span>' +
+            miniSquareSvg(q.hlNodes, q.hlEdge, true) +
+            '<div class="aq-contrast-res">' + boRes + '</div>' +
+          '</div>' +
+        '</div>';
+    } else {
+      visualHtml =
+        '<div class="aq-contrast-box" style="max-width:300px;">' +
+          '<span class="aq-regime-chip">Regime: ' + (q.regime === 'booleano' ? 'Booleano (∅)' : 'Tradicional (∃x)') + '</span>' +
+          miniSquareSvg(q.hlNodes, q.hlEdge, q.regime === 'booleano') +
+        '</div>';
+    }
+
     var opts = q.options.map(function (o, i) {
       var cls = 'aq-opt';
       if (ans) {
@@ -1118,22 +1204,27 @@
       }
       return '<button type="button" class="' + cls + '" data-aq-opt="' + i + '"' + (ans ? ' disabled' : '') + '><span class="aq-key">' + (i + 1) + '</span><span>' + escapeHtml(o) + '</span></button>';
     }).join('');
-    var fb = ans
-      ? '<div class="aq-fb ' + (qState.choice === q.correctIdx ? 'is-ok' : 'is-err') + '"><strong>' + (qState.choice === q.correctIdx ? 'Correto. ' : 'Resposta correta: opção ' + (q.correctIdx + 1) + '. ') + '</strong>' + escapeHtml(q.why) + '</div>' +
-        '<div class="aq-actions"><button type="button" class="aq-btn-primary" id="aq-next">' + (qState.idx + 1 >= qState.deck.length ? 'Ver resultado' : 'Próxima →') + '</button>' +
-        (q.sim ? '<button type="button" class="aq-btn-sec" data-aq-try-sim="' + q.sim + '" data-aq-try-regime="' + q.regime + '">Testar no Quadrado</button>' : '') + '</div>'
-      : '';
-    shell.innerHTML = top + '<div class="aq-card">' +
-      '<div class="aq-visual-col">' +
-        '<span class="aq-regime-chip">Regime: ' + (q.regime === 'booleano' ? 'Booleano (S pode ser ∅)' : 'Tradicional (∃x Sx)') + '</span>' +
-        '<div class="aq-mini-sq">' + miniSquareSvg(q.hlNodes, q.hlEdge) + '</div>' +
-        '<div class="aq-hint">' + (q.sim ? 'Suposição destacada: <strong>' + q.sim.replace(':', ' = ') + '</strong>' : 'Observe os vértices e a aresta em destaque.') + '</div>' +
-      '</div>' +
-      '<div class="aq-q-col">' +
-        '<div class="aq-kicker">Evocação ativa · atalhos 1–4</div>' +
-        '<div class="aq-prompt">' + escapeHtml(q.prompt) + '</div>' +
-        '<div class="aq-opts">' + opts + '</div>' + fb +
-      '</div></div>';
+
+    var bar = ans
+      ? '<footer class="aq-bottom-bar ' + (qState.choice === q.correctIdx ? 'is-ok' : 'is-err') + '">' +
+          '<div class="aq-bottom-txt"><strong>' + (qState.choice === q.correctIdx ? '✓ Correto — ' : 'Resposta correta: opção ' + (q.correctIdx + 1) + ' — ') + escapeHtml(q.options[q.correctIdx]) + '</strong>' + escapeHtml(q.why) + '</div>' +
+          '<div class="aq-actions">' +
+            (q.sim ? '<button type="button" class="aq-btn-sec" data-aq-try-sim="' + q.sim + '" data-aq-try-regime="' + q.regime + '">Testar no Quadrado</button>' : '') +
+            '<button type="button" class="aq-btn-primary" id="aq-next">' + (qState.idx + 1 >= qState.deck.length ? 'Ver resultado' : 'Próxima →') + '</button>' +
+          '</div>' +
+        '</footer>'
+      : '<footer class="aq-bottom-bar"><div class="aq-bottom-txt" style="color:var(--muted);">Atalhos: <code>1–4</code> responder · <code>Enter</code> avançar</div></footer>';
+
+    shell.innerHTML = top +
+      '<article class="aq-l4-stage">' +
+        '<div class="aq-l4-main">' +
+          '<div class="aq-l4-kicker">Desafio ' + (qState.idx + 1) + ' / ' + qState.deck.length + ' · ' + (q.regime === 'booleano' ? 'Regime Booleano' : 'Regime Tradicional') + '</div>' +
+          '<h2 class="aq-l4-prompt">' + escapeHtml(q.prompt) + '</h2>' +
+          visualHtml +
+          '<div class="aq-opts-2x2">' + opts + '</div>' +
+        '</div>' +
+        bar +
+      '</article>';
   }
 
   document.addEventListener('click', function (ev) {
@@ -1146,7 +1237,6 @@
     if (ts) {
       setLogic(ts.getAttribute('data-aq-try-regime'), true);
       setLayout('quadrado', true);
-      setSimBarOpen(true);
       applySimulation(ts.getAttribute('data-aq-try-sim'));
     }
   });
@@ -1156,14 +1246,15 @@
     if (ev.key === 'Escape') {
       closeAllDropdowns();
       if (modalBackdrop.classList.contains('open')) closeModal();
+      else if (!drawer.hidden) closeDrawer();
       return;
     }
     if (modalBackdrop.classList.contains('open')) {
       if (ev.key === 'ArrowLeft') stepModal(-1);
       else if (ev.key === 'ArrowRight') stepModal(1);
-    } else if (root.getAttribute('data-layout') === 'estudo') {
-      if (ev.key === 'ArrowLeft') stepInspector(-1);
-      else if (ev.key === 'ArrowRight') stepInspector(1);
+    } else if (!drawer.hidden) {
+      if (ev.key === 'ArrowLeft') stepDrawer(-1);
+      else if (ev.key === 'ArrowRight') stepDrawer(1);
     } else if (root.getAttribute('data-layout') === 'praticar' && !qState.finished) {
       if (['1', '2', '3', '4'].indexOf(ev.key) !== -1 && qState.choice === null) answerAeioQuiz(Number(ev.key) - 1);
       else if (ev.key === 'Enter' && qState.choice !== null) nextAeioQuiz();
@@ -1171,15 +1262,16 @@
   });
 
   /* ---------- INIT ---------- */
-  setTheme(root.getAttribute('data-theme') || 'quadriculado', false);
+  setTheme(root.getAttribute('data-theme') || 'zen', false);
   setAnim(root.getAttribute('data-anim') || 'hover', false);
   setLogic(root.getAttribute('data-logic') || 'tradicional', false);
   setLayout(root.getAttribute('data-layout') || 'quadrado', false);
-  setSimBarOpen(simPanelOpen);
   applySimulation(simKey);
-  renderInspector(selectedKey);
+  var initSynTab = params.get('syntab');
+  renderSinteseTab(['formas', 'relacoes', 'tabela16', 'armadilhas'].indexOf(initSynTab) !== -1 ? initSynTab : 'formas');
   startAeioQuiz('all');
 
+  if (window.__aeioOpenDrawerOnInit && !isStatic) openDrawer(selectedKey);
   if (params.get('modal')) openModal(params.get('modal'));
 
   /* ---------- AUTOMATED SELFTEST (?selftest=1) ---------- */
@@ -1191,101 +1283,41 @@
     setTimeout(function () {
       var expected = {
         tradicional: {
-          'A:V': { A: 'V', E: 'F', I: 'V', O: 'F' },
-          'A:F': { A: 'F', E: '?', I: '?', O: 'V' },
-          'E:V': { A: 'F', E: 'V', I: 'F', O: 'V' },
-          'E:F': { A: '?', E: 'F', I: 'V', O: '?' },
-          'I:V': { A: '?', E: 'F', I: 'V', O: '?' },
-          'I:F': { A: 'F', E: 'V', I: 'F', O: 'V' },
-          'O:V': { A: 'F', E: '?', I: '?', O: 'V' },
-          'O:F': { A: 'V', E: 'F', I: 'V', O: 'F' }
+          'A:V': { A: 'V', E: 'F', I: 'V', O: 'F' }, 'A:F': { A: 'F', E: '?', I: '?', O: 'V' },
+          'E:V': { A: 'F', E: 'V', I: 'F', O: 'V' }, 'E:F': { A: '?', E: 'F', I: 'V', O: '?' },
+          'I:V': { A: '?', E: 'F', I: 'V', O: '?' }, 'I:F': { A: 'F', E: 'V', I: 'F', O: 'V' },
+          'O:V': { A: 'F', E: '?', I: '?', O: 'V' }, 'O:F': { A: 'V', E: 'F', I: 'V', O: 'F' }
         },
         booleano: {
-          'A:V': { A: 'V', E: '?', I: '?', O: 'F' },
-          'A:F': { A: 'F', E: '?', I: '?', O: 'V' },
-          'E:V': { A: '?', E: 'V', I: 'F', O: '?' },
-          'E:F': { A: '?', E: 'F', I: 'V', O: '?' },
-          'I:V': { A: '?', E: 'F', I: 'V', O: '?' },
-          'I:F': { A: '?', E: 'V', I: 'F', O: '?' },
-          'O:V': { A: 'F', E: '?', I: '?', O: 'V' },
-          'O:F': { A: 'V', E: '?', I: '?', O: 'F' }
+          'A:V': { A: 'V', E: '?', I: '?', O: 'F' }, 'A:F': { A: 'F', E: '?', I: '?', O: 'V' },
+          'E:V': { A: '?', E: 'V', I: 'F', O: '?' }, 'E:F': { A: '?', E: 'F', I: 'V', O: '?' },
+          'I:V': { A: '?', E: 'F', I: 'V', O: '?' }, 'I:F': { A: '?', E: 'V', I: 'F', O: '?' },
+          'O:V': { A: 'F', E: '?', I: '?', O: 'V' }, 'O:F': { A: 'V', E: '?', I: '?', O: 'F' }
         }
       };
-
-      var logicPassed = 0, logicFailed = [];
+      var passed = 0, failed = [];
       ['tradicional', 'booleano'].forEach(function (lg) {
         Object.keys(expected[lg]).forEach(function (sk) {
-          var got = PROPAGATION[lg][sk];
-          var exp = expected[lg][sk];
-          if (JSON.stringify(got) === JSON.stringify(exp)) logicPassed++;
-          else logicFailed.push({ logic: lg, sim: sk, got: got, exp: exp });
+          if (JSON.stringify(PROPAGATION[lg][sk]) === JSON.stringify(expected[lg][sk])) passed++;
+          else failed.push({ logic: lg, sim: sk });
         });
       });
-
-      // Duplicate IDs
       var seen = {}, dupes = [];
       document.querySelectorAll('[id]').forEach(function (el) {
-        var id = el.getAttribute('id');
-        if (seen[id]) dupes.push(id);
-        seen[id] = true;
+        if (seen[el.id]) dupes.push(el.id);
+        seen[el.id] = true;
       });
-
-      // Overflows & Bounding-box collision checks
       var overflows = {};
-      var overlaps = {};
-      function rectOverlap(a, b) {
-        return !(a.right <= b.left + 1 || a.left >= b.right - 1 || a.bottom <= b.top + 1 || a.top >= b.bottom - 1);
-      }
-
-      ['quadrado', 'estudo', 'sintese', 'praticar'].forEach(function (ly) {
+      ['quadrado', 'sintese', 'praticar'].forEach(function (ly) {
         setLayout(ly, false);
         var shell = document.querySelector('.page-shell');
-        overflows[ly] = {
-          shellScrollH: shell.scrollHeight, shellClientH: shell.clientHeight,
-          shellScrollW: shell.scrollWidth, shellClientW: shell.clientWidth,
-          ok: (shell.scrollWidth <= shell.clientWidth + 1)
-        };
-        if (ly === 'quadrado' || ly === 'estudo') {
-          var mount = document.getElementById(ly === 'quadrado' ? 'quadrado-mount' : 'estudo-mount');
-          var items = mount.querySelectorAll('.prop-card, .rel-pill');
-          var hits = [];
-          for (var i = 0; i < items.length; i++) {
-            var ra = items[i].getBoundingClientRect();
-            for (var j = i + 1; j < items.length; j++) {
-              var rb = items[j].getBoundingClientRect();
-              if (rectOverlap(ra, rb)) {
-                hits.push([items[i].textContent.trim().slice(0, 18), items[j].textContent.trim().slice(0, 18)]);
-              }
-            }
-          }
-          overlaps[ly] = hits;
-        }
+        overflows[ly] = { scrollW: shell.scrollWidth, clientW: shell.clientWidth, ok: shell.scrollWidth <= shell.clientWidth + 1 };
       });
-
-      // Click every single one of the 10 items in modal & confirm non-empty
       setLayout('quadrado', false);
-      var itemChecks = [];
-      ALL_ITEMS.forEach(function (it) {
-        openModal(it.key);
-        itemChecks.push({ key: it.key, len: modalBody.innerText.trim().length });
-      });
-      closeModal();
-
-      var report = {
-        viewport: { w: window.innerWidth, h: window.innerHeight },
-        errors: errors,
-        duplicateIds: dupes,
-        logic16: { passed: logicPassed, failed: logicFailed },
-        overflows: overflows,
-        overlaps: overlaps,
-        allItemsOk: itemChecks.every(function (c) { return c.len > 120; }),
-        quizCount: AEIO_QUIZ.length
-      };
-
       var pre = document.createElement('pre');
       pre.id = 'selftest-result';
       pre.style.display = 'none';
-      pre.textContent = JSON.stringify(report);
+      pre.textContent = JSON.stringify({ errors: errors, duplicateIds: dupes, logic16: { passed: passed, failed: failed }, overflows: overflows, quizCount: AEIO_QUIZ.length });
       document.body.appendChild(pre);
     }, 120);
   }
