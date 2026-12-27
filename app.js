@@ -280,21 +280,21 @@
   };
 
   var THEME_LABELS = {
-    zen: 'Zen',
-    bauhaus: 'Bauhaus',
-    codice: 'Códice',
-    fichario: 'Fichário',
     quadriculado: 'Quadriculado',
     obsidian: 'Obsidian Dark',
     editorial: 'Editorial',
     claro: 'Claro',
     esboco: 'Esboço',
     tratado: 'Tratado',
-    atelie: 'Ateliê'
+    atelie: 'Ateliê',
+    zen: 'Zen',
+    bauhaus: 'Bauhaus',
+    codice: 'Códice',
+    fichario: 'Fichário'
   };
 
-  var ALLOWED_THEMES = ['zen', 'bauhaus', 'codice', 'fichario', 'quadriculado', 'obsidian', 'editorial', 'claro', 'esboco', 'tratado', 'atelie'];
-  var ALLOWED_LAYOUTS = ['quadrado', 'sintese', 'praticar'];
+  var ALLOWED_THEMES = ['quadriculado', 'obsidian', 'editorial', 'claro', 'esboco', 'tratado', 'atelie', 'zen', 'bauhaus', 'codice', 'fichario'];
+  var ALLOWED_LAYOUTS = ['quadrado', 'leitura', 'sintese', 'praticar'];
   var ALLOWED_LOGICS = ['tradicional', 'booleano'];
   var ALLOWED_ANIMS = ['hover', 'always', 'paused'];
 
@@ -751,7 +751,7 @@
   document.addEventListener('click', closeAllDropdowns);
 
   function setTheme(theme, persist) {
-    if (ALLOWED_THEMES.indexOf(theme) === -1) theme = 'zen';
+    if (ALLOWED_THEMES.indexOf(theme) === -1) theme = 'quadriculado';
     root.setAttribute('data-theme', theme);
     document.getElementById('label-theme').textContent = THEME_LABELS[theme] || theme;
     document.querySelectorAll('[data-set-theme]').forEach(function (b) {
@@ -789,13 +789,14 @@
   }
 
   function setLayout(layout, persist) {
-    if (layout === 'estudo') { layout = 'quadrado'; openDrawer(selectedKey); }
+    if (layout === 'estudo') layout = 'leitura';
     if (ALLOWED_LAYOUTS.indexOf(layout) === -1) layout = 'quadrado';
     root.setAttribute('data-layout', layout);
     document.querySelectorAll('[data-set-layout]').forEach(function (b) {
       b.setAttribute('aria-selected', b.getAttribute('data-set-layout') === layout ? 'true' : 'false');
     });
     if (layout !== 'quadrado') closeDrawer();
+    if (layout === 'leitura') renderAeioLeitura();
     if (layout === 'sintese') renderSinteseTab(activeSynTab);
     if (persist) { try { localStorage.setItem('aeio-layout', layout); } catch (e) {} }
   }
@@ -846,7 +847,7 @@
     var text = !map
       ? (logic === 'booleano'
           ? 'Booleano: sem ∃x Sx, apenas as diagonais (A↔O, E↔I) são incondicionais.'
-          : 'Em repouso: clique em qualquer linha ou letra (A, E, I, O) para abrir a gaveta de detalhes.')
+          : 'Em repouso: clique em qualquer linha ou letra (A, E, I, O) para abrir a ficha completa.')
       : (simKey.replace(':', ' = ') + ' → A = ' + map.A + ' · E = ' + map.E + ' · I = ' + map.I + ' · O = ' + map.O +
          (logic === 'booleano' ? ' (Booleano: sem ∃x Sx)' : ' (Tradicional: ∃x Sx)'));
     var sumEl = document.getElementById('quadrado-sim-summary');
@@ -937,7 +938,7 @@
     startAeioQuiz('rel');
   });
 
-  /* ---------- MODAL (Síntese & URL direta) ---------- */
+  /* ---------- MODAL UNIFICADO (2 colunas + 3 abas) ---------- */
   var modalBackdrop = document.getElementById('detail-modal');
   var modalBadge = document.getElementById('modal-badge');
   var modalTitle = document.getElementById('modal-title');
@@ -946,10 +947,54 @@
   var modalClose = document.getElementById('modal-close');
   var modalPrev = document.getElementById('modal-prev');
   var modalNext = document.getElementById('modal-next');
+  var activeModalTab = 'regras';
+
+  function squareVisualForItem(item) {
+    if (isProp(item)) return createVennSvg(item.letter, 'mstd-' + item.letter, true);
+    var map = {
+      'rel:contrarias': [['A', 'E'], 'contrarias'],
+      'rel:subcontrarias': [['I', 'O'], 'subcontrarias'],
+      'rel:subalterna-ai': [['A', 'I'], 'subalterna-ai'],
+      'rel:subalterna-eo': [['E', 'O'], 'subalterna-eo'],
+      'rel:contraditoria-ao': [['A', 'O'], 'contraditoria-ao'],
+      'rel:contraditoria-ei': [['E', 'I'], 'contraditoria-ei']
+    };
+    var spec = map[item.key] || [['A', 'O'], 'contraditoria-ao'];
+    return miniSquareSvg(spec[0], spec[1], root.getAttribute('data-logic') === 'booleano');
+  }
+
+  function renderUnifiedModalContent(item) {
+    var extraLbl = isProp(item) ? 'Linguagem & Matéria' : 'Matéria & Resumo';
+    var panelHtml = isProp(item)
+      ? renderPropTab(item, activeModalTab, 'mstdp-' + item.letter)
+      : renderRelationTab(item, activeModalTab);
+    var metaLine = isProp(item)
+      ? 'Exemplo: ' + escapeHtml(item.example) + ' · ' + escapeHtml(item.qty + ' · ' + item.qual)
+      : escapeHtml(item.pair + ' · ' + item.sub);
+    modalBody.innerHTML =
+      '<div class="mstd-left">' +
+        '<div class="mstd-stage">' + squareVisualForItem(item) + '</div>' +
+        '<div class="mstd-meta">' + metaLine + '</div>' +
+        '<span class="aq-regime-chip">' + (root.getAttribute('data-logic') === 'booleano' ? 'Booleano (∅)' : 'Tradicional (∃x)') + '</span>' +
+        '<div class="mstd-left-actions">' +
+          '<button type="button" class="aq-btn-primary" style="width:100%;" data-mstd-practice="1">Praticar ' + (isProp(item) ? 'proposição' : 'relação') + ' →</button>' +
+          '<button type="button" class="aq-btn-sec" style="width:100%;" data-mstd-goto-leitura="' + item.key + '">Abrir em Leitura</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="mstd-right">' +
+        '<div class="mstd-tabs" role="tablist" aria-label="Seções de detalhe">' +
+          '<button type="button" role="tab" class="mstd-tab" data-mstd-tab="regras" aria-selected="' + (activeModalTab === 'regras') + '">Regras &amp; V/F</button>' +
+          '<button type="button" role="tab" class="mstd-tab" data-mstd-tab="nuances" aria-selected="' + (activeModalTab === 'nuances') + '">Existencial &amp; Falácias</button>' +
+          '<button type="button" role="tab" class="mstd-tab" data-mstd-tab="extra" aria-selected="' + (activeModalTab === 'extra') + '">' + extraLbl + '</button>' +
+        '</div>' +
+        '<div class="mstd-panel">' + panelHtml + '</div>' +
+      '</div>';
+  }
 
   function openModal(key) {
     var item = findItem(key);
     selectedKey = item.key;
+    activeModalTab = 'regras';
     if (isProp(item)) {
       modalBadge.textContent = item.letter;
       modalTitle.textContent = item.title + ' — ' + item.form;
@@ -959,7 +1004,7 @@
       modalTitle.textContent = item.title;
       modalSub.textContent = item.sub;
     }
-    modalBody.innerHTML = renderFullModalBody(item);
+    renderUnifiedModalContent(item);
     modalBackdrop.classList.add('open');
     modalBackdrop.setAttribute('aria-hidden', 'false');
     modalBackdrop.querySelector('.modal-dialog').focus({ preventScroll: true });
@@ -979,15 +1024,25 @@
   modalClose.addEventListener('click', closeModal);
   modalPrev.addEventListener('click', function () { stepModal(-1); });
   modalNext.addEventListener('click', function () { stepModal(1); });
-  modalBackdrop.addEventListener('click', function (ev) { if (ev.target === modalBackdrop) closeModal(); });
+  modalBackdrop.addEventListener('click', function (ev) {
+    if (ev.target === modalBackdrop) { closeModal(); return; }
+    var tb = ev.target.closest('[data-mstd-tab]');
+    if (tb) { activeModalTab = tb.getAttribute('data-mstd-tab'); renderUnifiedModalContent(findItem(selectedKey)); return; }
+    if (ev.target.closest('[data-mstd-practice]')) {
+      var isP = isProp(findItem(selectedKey));
+      closeModal(); setLayout('praticar', true); startAeioQuiz(isP ? 'prop' : 'rel'); return;
+    }
+    var gl = ev.target.closest('[data-mstd-goto-leitura]');
+    if (gl) {
+      var gIdx = findItemIndex(gl.getAttribute('data-mstd-goto-leitura'));
+      if (gIdx !== -1) { ltState.idx = gIdx; ltState.step = 1; ltState.choice = null; ltState.reveal = false; }
+      closeModal(); setLayout('leitura', true);
+    }
+  });
 
   /* ---------- CLICK & ISOLATED HOVER ON ALL ITEMS ---------- */
   function activateItem(key) {
-    if (root.getAttribute('data-layout') === 'quadrado') {
-      openDrawer(key);
-    } else {
-      openModal(key);
-    }
+    openModal(key);
   }
 
   document.addEventListener('click', function (ev) {
@@ -1063,7 +1118,169 @@
     } catch (e) {}
   }
 
-  var qState = { filter: 'all', deck: [], idx: 0, choice: null, score: 0, streak: 0, finished: false };
+  var qState = {
+    mode: params.get('pmode') === 'multi' ? 'multi' : 'flashcard',
+    filter: 'all',
+    deck: [],
+    idx: 0,
+    choice: null,
+    revealed: false,
+    score: 0,
+    streak: 0,
+    finished: false
+  };
+
+  /* ---------- LEITURA PADRONIZADA (4 passos × 10 itens AEIO) ---------- */
+  var ltState = {
+    idx: 0,
+    step: (function () {
+      var sn = parseInt(params.get('step'), 10);
+      return (sn >= 1 && sn <= 4) ? sn : 1;
+    })(),
+    choice: null,
+    reveal: false,
+    done: (function () {
+      try { var r = localStorage.getItem('aeio-leitura-done'); if (r) return JSON.parse(r); } catch (e) {}
+      return {};
+    })()
+  };
+
+  function saveLtDone() {
+    try { localStorage.setItem('aeio-leitura-done', JSON.stringify(ltState.done)); } catch (e) {}
+  }
+
+  function aeioQuizForItem(item) {
+    var byKey = {
+      'prop:A': 'aq15', 'prop:E': 'aq14', 'prop:I': 'aq12', 'prop:O': 'aq13',
+      'rel:contrarias': 'aq04', 'rel:subcontrarias': 'aq07',
+      'rel:subalterna-ai': 'aq02', 'rel:subalterna-eo': 'aq06',
+      'rel:contraditoria-ao': 'aq03', 'rel:contraditoria-ei': 'aq08'
+    };
+    var id = byKey[item.key];
+    return AEIO_QUIZ.find(function (q) { return q.id === id; }) || AEIO_QUIZ[0];
+  }
+
+  function renderAeioLeitura() {
+    var shell = document.getElementById('aeio-guided-shell');
+    if (!shell) return;
+    var item = ALL_ITEMS[ltState.idx] || ALL_ITEMS[0];
+    var step = ltState.step;
+    var isP = isProp(item);
+    var doneN = Object.keys(ltState.done).filter(function (k) { return ltState.done[k]; }).length;
+    var isDone = Boolean(ltState.done[item.key]);
+    var titleTxt = isP ? (item.letter + ' · ' + item.form) : item.title;
+    var subTxt = isP ? item.latin : (item.pair + ' · ' + item.sub);
+
+    var opts = ALL_ITEMS.map(function (it, i) {
+      var lbl = (i + 1 < 10 ? '0' : '') + (i + 1) + ' · ' + (isProp(it) ? (it.letter + ' — ' + it.form) : it.title);
+      return '<option value="' + i + '"' + (i === ltState.idx ? ' selected' : '') + '>' + escapeHtml(lbl) + '</option>';
+    }).join('');
+
+    var segs = [1, 2, 3, 4].map(function (n) {
+      return '<button type="button" class="gd-seg' + (n <= step ? ' is-active' : '') + '" data-aeio-lt-step-set="' + n + '" aria-label="Passo ' + n + '"></button>';
+    }).join('');
+
+    var stepHtml = '';
+    if (step === 1) {
+      var visual = isP
+        ? '<div class="gd-venn-pair-box"><span class="gd-venn-cap">Tradicional (∃x Sx)</span>' + createVennSvgForced(item.letter, 'lttr-' + item.letter, true) + '</div>' +
+          '<div class="gd-venn-pair-box is-bool"><span class="gd-venn-cap">Booleano (S = ∅?)</span>' + createVennSvgForced(item.letter, 'ltbo-' + item.letter, false) + '</div>'
+        : '<div class="gd-sq-large">' + squareVisualForItem(item) + '</div>';
+      var lead = isP
+        ? ('Forma ' + item.qty.toLowerCase() + ' ' + item.qual.toLowerCase() + ' — Exemplo: “' + item.example + '”.')
+        : item.rule;
+      stepHtml =
+        '<div class="gd-kicker">Passo 1 de 4 · Forma e diagrama</div>' +
+        '<h2 class="gd-title">' + escapeHtml(titleTxt) + '</h2>' +
+        '<div class="gd-terms">' + escapeHtml(subTxt) + '</div>' +
+        '<div class="gd-svg-stage">' + visual + '</div>' +
+        '<p class="gd-lead">' + escapeHtml(lead) + '</p>';
+    } else if (step === 2) {
+      var cq = aeioQuizForItem(item);
+      var ans = ltState.choice !== null || ltState.reveal;
+      var qOpts = cq.options.map(function (o, i) {
+        var cls = 'gd-opt';
+        if (ans) {
+          if (i === cq.correctIdx) cls += ' is-correct';
+          else if (i === ltState.choice) cls += ' is-wrong';
+        }
+        return '<button type="button" class="' + cls + '" data-aeio-lt-check="' + i + '"' + (ans ? ' disabled' : '') + '>' + escapeHtml(o) + '</button>';
+      }).join('');
+      var fb = ans
+        ? '<div class="gd-check-fb ' + (ltState.choice === cq.correctIdx || ltState.reveal ? 'is-ok' : 'is-err') + '">' +
+            '<strong>' + (ltState.choice === cq.correctIdx ? 'Correto. ' : (ltState.reveal && ltState.choice === null ? 'Resposta: ' : 'Quase: ')) + '</strong>' + escapeHtml(cq.why) + '</div>'
+        : '';
+      stepHtml =
+        '<div class="gd-kicker">Passo 2 de 4 · Observe e teste sua intuição</div>' +
+        '<h2 class="gd-title">' + escapeHtml(titleTxt) + '</h2>' +
+        '<p class="gd-q">' + escapeHtml(cq.prompt) + '</p>' +
+        '<div class="gd-opts">' + qOpts + '</div>' + fb;
+    } else if (step === 3) {
+      var leftTitle = isP ? 'Fórmulas & Distribuição' : 'Pressuposto existencial (Trad. × Bool.)';
+      var leftBody = isP
+        ? ('Tradicional: ' + item.folTrad + ' · Booleano: ' + item.folBool + '. Termo S: ' + item.distS + ' · Termo P: ' + item.distP + '. ' + item.distWhy)
+        : item.existential;
+      var rightTitle = isP ? 'Nota de edução e erro típico' : 'Falácia ou armadilha comum';
+      var rightBody = isP ? item.eductions[0].note : item.fallacy;
+      stepHtml =
+        '<div class="gd-kicker">Passo 3 de 4 · Regra estrutural e armadilha</div>' +
+        '<h2 class="gd-title">' + escapeHtml(titleTxt) + '</h2>' +
+        '<p class="gd-lead">' + escapeHtml(isP ? item.distWhy : item.rule) + '</p>' +
+        '<div class="gd-callouts-2">' +
+          '<div class="gd-callout"><div class="gd-callout-title">' + escapeHtml(leftTitle) + '</div><div>' + escapeHtml(leftBody) + '</div></div>' +
+          '<div class="gd-callout is-warn"><div class="gd-callout-title">' + escapeHtml(rightTitle) + '</div><div>' + escapeHtml(rightBody) + '</div></div>' +
+        '</div>';
+    } else {
+      var c1T = isP ? 'Linguagem natural & casos-limite' : 'Comportamento segundo a matéria';
+      var c1B = isP ? item.natural.join(' · ') : item.matter;
+      var c2T = isP ? 'Matéria da proposição' : 'Resumo operacional';
+      var c2B = isP ? item.matterNote : ('Tradicional: ' + item.summaryTrad + ' | Booleano: ' + item.summaryBool);
+      stepHtml =
+        '<div class="gd-kicker">Passo 4 de 4 · Matéria, nuances e próximo passo</div>' +
+        '<h2 class="gd-title">' + escapeHtml(titleTxt) + '</h2>' +
+        '<div class="gd-callouts-2">' +
+          '<div class="gd-callout is-neutral"><div class="gd-callout-title">' + escapeHtml(c1T) + '</div><div>' + escapeHtml(c1B) + '</div></div>' +
+          '<div class="gd-callout is-neutral"><div class="gd-callout-title">' + escapeHtml(c2T) + '</div><div>' + escapeHtml(c2B) + '</div></div>' +
+        '</div>' +
+        '<div class="gd-step4-actions">' +
+          '<button type="button" class="aq-btn-' + (isDone ? 'primary' : 'sec') + '" data-aeio-lt-done="' + item.key + '">' + (isDone ? 'Entendido ✓' : 'Marcar entendido') + '</button>' +
+          '<button type="button" class="aq-btn-sec" data-aeio-lt-modal="' + item.key + '">Ficha completa</button>' +
+          '<button type="button" class="aq-btn-primary" data-set-layout="praticar">Ir para Praticar →</button>' +
+        '</div>';
+    }
+
+    var jumpStrip = ALL_ITEMS.map(function (it, i) {
+      var cls = 'gd-jump' + (i === ltState.idx ? ' is-current' : '') + (ltState.done[it.key] ? ' is-done' : '');
+      var num = (i + 1 < 10 ? '0' : '') + (i + 1);
+      return '<button type="button" class="' + cls + '" data-aeio-lt-jump="' + i + '" title="' + escapeHtml(isProp(it) ? it.letter : it.pair) + '">' + num + '</button>';
+    }).join('');
+
+    var midBtn = (step === 2 && ltState.choice === null && !ltState.reveal)
+      ? '<button type="button" class="nav-btn" data-aeio-lt-reveal="1">Revelar resposta</button>' : '';
+    var nextLabel = step < 4 ? 'Continuar →' : (ltState.idx < ALL_ITEMS.length - 1 ? 'Próximo item →' : 'Ir para Praticar →');
+
+    shell.innerHTML =
+      '<div class="gd-top">' +
+        '<button type="button" class="nav-btn" data-set-layout="quadrado">← Quadrado</button>' +
+        '<div class="gd-top-center">' +
+          '<select class="gd-select" id="aeio-lt-select" aria-label="Escolher item">' + opts + '</select>' +
+          '<span class="gd-step-label">Passo ' + step + ' de 4 · ' + doneN + '/' + ALL_ITEMS.length + ' ok</span>' +
+        '</div>' +
+        '<span class="gd-badge">' + (isP ? 'Proposição' : 'Relação') + '</span>' +
+      '</div>' +
+      '<div class="gd-progress" role="tablist">' + segs + '</div>' +
+      '<article class="gd-card">' + stepHtml + '</article>' +
+      '<div class="gd-foot">' +
+        '<button type="button" class="nav-btn" data-aeio-lt-step="-1"' + (ltState.idx === 0 && step === 1 ? ' disabled' : '') + '>← Passo anterior</button>' +
+        '<div class="gd-foot-right">' + midBtn + '<button type="button" class="aq-btn-primary" data-aeio-lt-step="1">' + nextLabel + '</button></div>' +
+      '</div>' +
+      '<div class="gd-jump-strip">' + jumpStrip + '</div>';
+
+    var sel = document.getElementById('aeio-lt-select');
+    if (sel) sel.addEventListener('change', function () {
+      ltState.idx = Number(sel.value); ltState.step = 1; ltState.choice = null; ltState.reveal = false; renderAeioLeitura();
+    });
+  }
 
   function shuffleArr(arr) {
     var a = arr.slice();
@@ -1117,7 +1334,28 @@
     qState.filter = filter;
     var pool = AEIO_QUIZ.filter(function (q) { return filter === 'all' || q.cat === filter; });
     qState.deck = shuffleArr(pool).slice(0, Math.min(10, pool.length)).map(shuffleAeioItem);
-    qState.idx = 0; qState.choice = null; qState.score = 0; qState.streak = 0; qState.finished = false;
+    qState.idx = 0; qState.choice = null; qState.revealed = false; qState.score = 0; qState.streak = 0; qState.finished = false;
+    renderAeioQuiz();
+  }
+
+  function rateAeioFlashcard(rating) {
+    if (qState.finished) return;
+    var q = qState.deck[qState.idx];
+    if (rating === 'good') {
+      qState.score++; qState.streak++; aeioProg.solved[q.id] = true; saveAeioProg();
+    } else if (rating === 'hard') {
+      qState.streak = 0;
+    } else {
+      qState.streak = 0;
+      qState.deck.splice(Math.min(qState.deck.length, qState.idx + 3), 0, q);
+    }
+    qState.revealed = false;
+    if (qState.idx + 1 >= qState.deck.length) {
+      qState.finished = true;
+      if (qState.score > aeioProg.bestScore) { aeioProg.bestScore = qState.score; saveAeioProg(); }
+    } else {
+      qState.idx++;
+    }
     renderAeioQuiz();
   }
 
@@ -1148,13 +1386,20 @@
     if (!shell) return;
     if (!qState.deck.length) { startAeioQuiz('all'); return; }
 
-    var pct = qState.finished ? 100 : Math.round(((qState.idx + (qState.choice !== null ? 1 : 0)) / Math.max(1, qState.deck.length)) * 100);
+    var pct = qState.finished ? 100 : Math.round(((qState.idx + (qState.choice !== null || qState.revealed ? 1 : 0)) / Math.max(1, qState.deck.length)) * 100);
     var top =
-      '<div class="aq-top"><div class="aq-filters" role="tablist">' +
-        [['all', 'Intercalado (10)'], ['prop', 'V/F/?'], ['nat', 'Linguagem natural'], ['rel', 'Relações & Dist.']].map(function (it) {
-          return '<button type="button" role="tab" class="aq-pill" data-aq-filter="' + it[0] + '" aria-selected="' + String(qState.filter === it[0]) + '">' + it[1] + '</button>';
-        }).join('') +
-      '</div><div class="aq-stats"><span>Rodada <strong>' + (qState.finished ? qState.deck.length : qState.idx + 1) + '/' + qState.deck.length + '</strong></span><span>Acertos <strong>' + qState.score + '</strong></span><span>Sequência <strong>' + qState.streak + '</strong></span></div></div>' +
+      '<div class="aq-top">' +
+        '<div class="seg" role="tablist" aria-label="Formato de prática">' +
+          '<button type="button" role="tab" class="seg-btn" data-aq-pmode="flashcard" aria-selected="' + String(qState.mode === 'flashcard') + '">Flashcard (evocação)</button>' +
+          '<button type="button" role="tab" class="seg-btn" data-aq-pmode="multi" aria-selected="' + String(qState.mode === 'multi') + '">Múltipla escolha</button>' +
+        '</div>' +
+        '<div class="aq-filters" role="tablist">' +
+          [['all', 'Intercalado (10)'], ['prop', 'V/F/?'], ['nat', 'Linguagem natural'], ['rel', 'Relações & Dist.']].map(function (it) {
+            return '<button type="button" role="tab" class="aq-pill" data-aq-filter="' + it[0] + '" aria-selected="' + String(qState.filter === it[0]) + '">' + it[1] + '</button>';
+          }).join('') +
+        '</div>' +
+        '<div class="aq-stats"><span>Rodada <strong>' + (qState.finished ? qState.deck.length : qState.idx + 1) + '/' + qState.deck.length + '</strong></span><span>Acertos <strong>' + qState.score + '</strong></span><span>Sequência <strong>' + qState.streak + '</strong></span></div>' +
+      '</div>' +
       '<div class="aq-prog-track"><div class="aq-prog-fill" style="width:' + pct + '%"></div></div>';
 
     if (qState.finished) {
@@ -1166,7 +1411,7 @@
     }
 
     var q = qState.deck[qState.idx];
-    var ans = qState.choice !== null;
+    var ans = qState.mode === 'flashcard' ? qState.revealed : (qState.choice !== null);
     var visualHtml = '';
     if (q.sim && PROPAGATION.tradicional[q.sim]) {
       var trMap = PROPAGATION.tradicional[q.sim];
@@ -1190,10 +1435,41 @@
         '</div>';
     } else {
       visualHtml =
-        '<div class="aq-contrast-box" style="max-width:300px;">' +
+        '<div class="aq-contrast-box" style="max-width:340px;">' +
           '<span class="aq-regime-chip">Regime: ' + (q.regime === 'booleano' ? 'Booleano (∅)' : 'Tradicional (∃x)') + '</span>' +
           miniSquareSvg(q.hlNodes, q.hlEdge, q.regime === 'booleano') +
         '</div>';
+    }
+
+    if (qState.mode === 'flashcard') {
+      var fcBack = qState.revealed
+        ? '<div class="fc-back">' +
+            '<div class="fc-kicker">Verso revelado</div>' +
+            visualHtml +
+            '<div class="fc-answer">' + escapeHtml(q.options[q.correctIdx]) + '</div>' +
+            '<p class="fc-why">' + escapeHtml(q.why) + '</p>' +
+            (q.sim ? '<button type="button" class="aq-btn-sec" data-aq-try-sim="' + q.sim + '" data-aq-try-regime="' + q.regime + '">Testar no Quadrado</button>' : '') +
+          '</div>' +
+          '<div class="fc-rate-wrap">' +
+            '<div class="fc-kicker">Como foi sua lembrança? (teclas 1–3)</div>' +
+            '<div class="fc-rates">' +
+              '<button type="button" class="fc-rate" data-aq-rate="again"><strong>1 · Errei</strong><span>rever logo nesta sessão</span></button>' +
+              '<button type="button" class="fc-rate" data-aq-rate="hard"><strong>2 · Hesitei</strong><span>manter em revisão</span></button>' +
+              '<button type="button" class="fc-rate is-good" data-aq-rate="good"><strong>3 · Dominei</strong><span>marcar como dominado</span></button>' +
+            '</div>' +
+          '</div>'
+        : '<div class="fc-reveal-bar"><button type="button" class="aq-btn-primary" data-aq-reveal="1">Mostrar resposta (Espaço)</button></div>';
+
+      shell.innerHTML = top +
+        '<article class="fc-card">' +
+          '<div class="fc-front">' +
+            '<div class="fc-kicker">' + (q.regime === 'booleano' ? 'Regime Booleano' : 'Regime Tradicional') + ' · Tente responder mentalmente</div>' +
+            '<h2 class="fc-prompt">' + escapeHtml(q.prompt) + '</h2>' +
+            (!qState.revealed ? visualHtml : '') +
+          '</div>' +
+          fcBack +
+        '</article>';
+      return;
     }
 
     var opts = q.options.map(function (o, i) {
@@ -1228,6 +1504,41 @@
   }
 
   document.addEventListener('click', function (ev) {
+    var pm = ev.target.closest('[data-aq-pmode]');
+    if (pm) { qState.mode = pm.getAttribute('data-aq-pmode'); qState.choice = null; qState.revealed = false; renderAeioQuiz(); return; }
+    if (ev.target.closest('[data-aq-reveal]')) { qState.revealed = true; renderAeioQuiz(); return; }
+    var rt = ev.target.closest('[data-aq-rate]');
+    if (rt) { rateAeioFlashcard(rt.getAttribute('data-aq-rate')); return; }
+
+    var ls = ev.target.closest('[data-aeio-lt-step-set]');
+    if (ls) { ltState.step = Number(ls.getAttribute('data-aeio-lt-step-set')); renderAeioLeitura(); return; }
+    var lj = ev.target.closest('[data-aeio-lt-jump]');
+    if (lj) { ltState.idx = Number(lj.getAttribute('data-aeio-lt-jump')); ltState.step = 1; ltState.choice = null; ltState.reveal = false; renderAeioLeitura(); return; }
+    var lb = ev.target.closest('[data-aeio-lt-step]');
+    if (lb) {
+      var d = Number(lb.getAttribute('data-aeio-lt-step'));
+      if (d > 0) {
+        if (ltState.step < 4) ltState.step++;
+        else if (ltState.idx < ALL_ITEMS.length - 1) { ltState.idx++; ltState.step = 1; ltState.choice = null; ltState.reveal = false; }
+        else { setLayout('praticar', true); return; }
+      } else {
+        if (ltState.step > 1) ltState.step--;
+        else if (ltState.idx > 0) { ltState.idx--; ltState.step = 4; ltState.choice = null; ltState.reveal = false; }
+      }
+      renderAeioLeitura(); return;
+    }
+    var lc = ev.target.closest('[data-aeio-lt-check]');
+    if (lc) {
+      ltState.choice = Number(lc.getAttribute('data-aeio-lt-check'));
+      if (ltState.choice === aeioQuizForItem(ALL_ITEMS[ltState.idx]).correctIdx) { ltState.done[ALL_ITEMS[ltState.idx].key] = true; saveLtDone(); }
+      renderAeioLeitura(); return;
+    }
+    if (ev.target.closest('[data-aeio-lt-reveal]')) { ltState.reveal = true; renderAeioLeitura(); return; }
+    var ld = ev.target.closest('[data-aeio-lt-done]');
+    if (ld) { var dk = ld.getAttribute('data-aeio-lt-done'); ltState.done[dk] = !ltState.done[dk]; saveLtDone(); renderAeioLeitura(); return; }
+    var lm = ev.target.closest('[data-aeio-lt-modal]');
+    if (lm) { openModal(lm.getAttribute('data-aeio-lt-modal')); return; }
+
     var af = ev.target.closest('[data-aq-filter]');
     if (af) { startAeioQuiz(af.getAttribute('data-aq-filter')); return; }
     var ao = ev.target.closest('[data-aq-opt]');
@@ -1255,23 +1566,40 @@
     } else if (!drawer.hidden) {
       if (ev.key === 'ArrowLeft') stepDrawer(-1);
       else if (ev.key === 'ArrowRight') stepDrawer(1);
+    } else if (root.getAttribute('data-layout') === 'leitura') {
+      if (ev.key === 'ArrowRight') {
+        if (ltState.step < 4) ltState.step++;
+        else if (ltState.idx < ALL_ITEMS.length - 1) { ltState.idx++; ltState.step = 1; ltState.choice = null; ltState.reveal = false; }
+        renderAeioLeitura();
+      } else if (ev.key === 'ArrowLeft') {
+        if (ltState.step > 1) ltState.step--;
+        else if (ltState.idx > 0) { ltState.idx--; ltState.step = 4; ltState.choice = null; ltState.reveal = false; }
+        renderAeioLeitura();
+      }
     } else if (root.getAttribute('data-layout') === 'praticar' && !qState.finished) {
-      if (['1', '2', '3', '4'].indexOf(ev.key) !== -1 && qState.choice === null) answerAeioQuiz(Number(ev.key) - 1);
-      else if (ev.key === 'Enter' && qState.choice !== null) nextAeioQuiz();
+      if (qState.mode === 'flashcard') {
+        if (!qState.revealed && (ev.key === ' ' || ev.key === 'Enter')) { ev.preventDefault(); qState.revealed = true; renderAeioQuiz(); }
+        else if (qState.revealed && ev.key === '1') rateAeioFlashcard('again');
+        else if (qState.revealed && ev.key === '2') rateAeioFlashcard('hard');
+        else if (qState.revealed && ev.key === '3') rateAeioFlashcard('good');
+      } else {
+        if (['1', '2', '3', '4'].indexOf(ev.key) !== -1 && qState.choice === null) answerAeioQuiz(Number(ev.key) - 1);
+        else if (ev.key === 'Enter' && qState.choice !== null) nextAeioQuiz();
+      }
     }
   });
 
   /* ---------- INIT ---------- */
-  setTheme(root.getAttribute('data-theme') || 'zen', false);
+  setTheme(root.getAttribute('data-theme') || 'quadriculado', false);
   setAnim(root.getAttribute('data-anim') || 'hover', false);
   setLogic(root.getAttribute('data-logic') || 'tradicional', false);
   setLayout(root.getAttribute('data-layout') || 'quadrado', false);
   applySimulation(simKey);
   var initSynTab = params.get('syntab');
   renderSinteseTab(['formas', 'relacoes', 'tabela16', 'armadilhas'].indexOf(initSynTab) !== -1 ? initSynTab : 'formas');
+  renderAeioLeitura();
   startAeioQuiz('all');
 
-  if (window.__aeioOpenDrawerOnInit && !isStatic) openDrawer(selectedKey);
   if (params.get('modal')) openModal(params.get('modal'));
 
   /* ---------- AUTOMATED SELFTEST (?selftest=1) ---------- */
@@ -1308,7 +1636,7 @@
         seen[el.id] = true;
       });
       var overflows = {};
-      ['quadrado', 'sintese', 'praticar'].forEach(function (ly) {
+      ['quadrado', 'leitura', 'sintese', 'praticar'].forEach(function (ly) {
         setLayout(ly, false);
         var shell = document.querySelector('.page-shell');
         overflows[ly] = { scrollW: shell.scrollWidth, clientW: shell.clientWidth, ok: shell.scrollWidth <= shell.clientWidth + 1 };
